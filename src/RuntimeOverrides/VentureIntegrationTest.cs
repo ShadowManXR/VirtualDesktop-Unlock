@@ -20,8 +20,10 @@ internal static class VentureIntegrationTest
 
     private static void Main(string[] args)
     {
-        if (args.Length == 0)
+        if (args.Length == 0 || args[0]=="--custom-argument-probe")
         {
+            string argumentMarker=Environment.GetEnvironmentVariable("VD_CUSTOM_TEST_ARGUMENTS_MARKER");
+            if(args.Length>0 && argumentMarker!=null){File.WriteAllLines(argumentMarker,args.Skip(1));File.WriteAllText(argumentMarker+".cwd",Environment.CurrentDirectory);}
             string childMarkerPath = Environment.GetEnvironmentVariable("VD_CUSTOM_TEST_CHILD_MARKER");
             if (String.IsNullOrEmpty(childMarkerPath)) { Thread.Sleep(30000); return; }
             using (var child = Process.Start(new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, "--wait") { UseShellExecute = false, CreateNoWindow = true }))
@@ -193,6 +195,7 @@ internal static class VentureIntegrationTest
         var game = (System.Xml.XmlElement)document.DocumentElement.FirstChild;
         game.SetAttribute("executable", executable);
         game.SetAttribute("cover", Path.Combine(root, "covers", "custom.jpg"));
+        game.SetAttribute("arguments","--custom-argument-probe \"two words\" \"文字 &literal\" \"\"");
         document.Save(catalog);
         object collection = Activator.CreateInstance(collectionType, true);
         var append = runtime.GetMethod("AppendCustomGames", All);
@@ -215,18 +218,22 @@ internal static class VentureIntegrationTest
             (string)((MethodInfo)StreamerProfile.Method(module, 0x06000168)).Invoke(entry, null) == game.GetAttribute("cover"),
             "Custom tile preserves its title, executable and artwork path");
         string childMarker = Path.Combine(root, "custom-child.pid");
+        string argumentMarker=Path.Combine(root,"custom-arguments.txt");
+        Environment.SetEnvironmentVariable("VD_CUSTOM_TEST_ARGUMENTS_MARKER",argumentMarker);
         Environment.SetEnvironmentVariable("VD_CUSTOM_TEST_CHILD_MARKER", childMarker);
         try
         {
             Check((bool)runtime.GetMethod("TryLaunch", All).Invoke(null, new[] { key, (object)customId }),
                 "Custom game launch is handled independently of Venture");
         }
-        finally { Environment.SetEnvironmentVariable("VD_CUSTOM_TEST_CHILD_MARKER", null); }
+        finally { Environment.SetEnvironmentVariable("VD_CUSTOM_TEST_CHILD_MARKER", null);Environment.SetEnvironmentVariable("VD_CUSTOM_TEST_ARGUMENTS_MARKER",null); }
         var running = (IDictionary)runtime.GetField("runningGames", All).GetValue(null);
         Check(running[key] is Process && !((Process)running[key]).HasExited,
             "Custom launch registers a live process for the headset close button");
         Check(SpinWait.SpinUntil(() => File.Exists(childMarker) && new FileInfo(childMarker).Length > 0, 5000),
             "Custom bootstrapper starts a child game process");
+        Check(File.ReadAllLines(argumentMarker).SequenceEqual(new[]{"two words","文字 &literal",""}),"Actual custom executable receives quoted, Unicode and empty arguments without shell interpretation");
+        Check(String.Equals(File.ReadAllText(argumentMarker+".cwd"),Path.GetDirectoryName(executable),StringComparison.OrdinalIgnoreCase),"Custom arguments run with the executable folder as working directory");
         Thread.Sleep(500);
         using (var child = Process.GetProcessById(Int32.Parse(File.ReadAllText(childMarker))))
         {

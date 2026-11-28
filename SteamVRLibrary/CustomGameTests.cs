@@ -17,7 +17,11 @@ internal static class CustomGameTests
         try { games.Add(Path.Combine(directory, "missing.exe"), "Missing", null, []); }
         catch (InvalidDataException) { missingRejected = true; }
         check(missingRejected && games.Entries.Count == 0, "Missing executables are rejected before adding a custom game");
-        var fallback = games.Add(executable, "Custom VR test", null, []);
+        const string launchArguments="  -vr --profile \"two words\" --name \"文字 &literal\"  ";
+        var fallback = games.Add(executable, "Custom VR test", null, [],launchArguments);
+        check(CustomGameCatalog.Read(catalog).Single().Arguments==launchArguments,"Custom program arguments preserve quotes, Unicode, metacharacters and whitespace in XML");
+        bool invalidArguments=false;try{games.SetArguments(games.Entries.Single().Id,"bad\0argument");}catch(InvalidDataException){invalidArguments=true;}
+        check(invalidArguments && CustomGameCatalog.Read(catalog).Single().Arguments==launchArguments,"Invalid launch arguments do not overwrite a saved catalog");
         using (var cover = new Bitmap(fallback.CoverPath!))
         {
             check(cover.Width == 616 && cover.Height == 353 && cover.GetPixel(308, 120).ToArgb() != cover.GetPixel(5, 5).ToArgb(),
@@ -33,6 +37,9 @@ internal static class CustomGameTests
         var stale = new CustomGames(catalog);
         stale.Reload();
         games.SyncSelection(new LibraryState { Games = [fallback] });
+        check(CustomGameCatalog.Read(catalog).Single().Arguments==launchArguments,"Moving a custom game to VR preserves its launch arguments");
+        games.SetArguments(games.Entries.Single().Id,"-openxr");
+        check(CustomGameCatalog.Read(catalog).Single().Selected && games.Entries.Single().Arguments=="-openxr","Editing arguments preserves the game ID, artwork and VR selection");
         bool conflict = false;
         try { stale.Delete([fallback.Id]); }
         catch (IOException) { conflict = true; }
@@ -132,7 +139,8 @@ internal static class CustomGameTests
             "Delete removes the custom catalog entry while preserving the program executable");
         steam.Items[0].Selected = true;
         check(!delete.Visible, "Selecting a Steam game hides Delete");
-        using var dialog = new CustomGameForm((_, _, _) => { });
+        string captured="";
+        using var dialog = new CustomGameForm((_, _, _, value) => captured=value);
         dialog.ShowInTaskbar = false;
         dialog.StartPosition = FormStartPosition.Manual;
         dialog.Location = new Point(-20000, -20000);
@@ -141,6 +149,16 @@ internal static class CustomGameTests
         using var dialogImage = new Bitmap(dialog.Width, dialog.Height);
         dialog.DrawToBitmap(dialogImage, new Rectangle(Point.Empty, dialog.Size));
         dialogImage.Save(Path.Combine(root, "custom-program-dialog.png"));
+        var argumentsField=dialog.Controls[0].Controls.OfType<TextBox>().Single(control=>control.AccessibleName=="Launch arguments");
+        argumentsField.Text=launchArguments;((Button)dialog.AcceptButton!).PerformClick();
+        check(captured==launchArguments,"Add VR program passes the exact optional argument string to storage");
+        using(var edit=new CustomArgumentsForm("Custom program",launchArguments,value=>captured=value))
+        {
+            edit.ShowInTaskbar=false;edit.StartPosition=FormStartPosition.Manual;edit.Location=new Point(-20000,-20000);edit.Show();Application.DoEvents();
+            var input=edit.Controls[0].Controls.OfType<TextBox>().Single();check(input.Text==launchArguments,"Existing programs can reopen their saved argument string for editing");
+            input.Text="-openxr --mode \"VR mode\"";((Button)edit.AcceptButton!).PerformClick();
+            check(captured=="-openxr --mode \"VR mode\"","Saving edited launch arguments keeps quoted values intact");
+        }
     }
 
     private sealed class PreviewStreamer : IStreamerControl

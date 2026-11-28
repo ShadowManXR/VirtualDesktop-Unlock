@@ -107,3 +107,8 @@ Version 0.3.8-alpha updates the app, installer, Windows uninstall registration a
 
 
 Integration update binding regression: launching the analyzer beside the self-contained app reproduced the System.Net.Http 4.2.0.0 binding failure. The resolver now prefers Windows .NET Framework locations; a build regression probe runs beside the published .NET runtime and asserts that HTTP metadata is loaded from the framework directory. The temporary probe is removed before packaging. Read-only analysis must still resolve all 80 symbols for both Streamer layouts. Bootstrap exceptions are logged before the maintenance script starts.
+
+
+## Custom executable arguments — 0.3.9-alpha
+
+Tests cover XML round-trip of quotes/Unicode/metacharacters, preserving arguments during VR selection changes, editing existing entries without losing their selection, rejection of NUL characters without overwriting the catalog, and add/edit dialog input. The isolated dashboard launch fixture passes quoted, Unicode and empty arguments through the actual custom-game supervisor to an owned test executable, verifies its working directory, and repeats the existing close-button/child-process lifetime checks.

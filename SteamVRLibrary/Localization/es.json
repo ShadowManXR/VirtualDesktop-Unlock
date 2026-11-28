@@ -247,5 +247,9 @@
   "Could not save Venture setting": "No se pudo guardar el ajuste de Venture",
   "Override monitor bitrate": "Personalizar la tasa de bits de los monitores",
   "Monitor stream (total)": "Transmisión de monitores (total)",
-  "Total bitrate shared across all streamed monitors.": "Tasa de bits total compartida entre todos los monitores transmitidos."
+  "Total bitrate shared across all streamed monitors.": "Tasa de bits total compartida entre todos los monitores transmitidos.",
+  "Launch arguments (optional)": "Argumentos de inicio (opcional)",
+  "Launch arguments…": "Argumentos de inicio…",
+  "Could not save launch arguments": "No se pudieron guardar los argumentos de inicio",
+  "Save": "Guardar"
 }

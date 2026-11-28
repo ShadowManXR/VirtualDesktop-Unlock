@@ -247,5 +247,9 @@
   "Could not save Venture setting": "Impossible d’enregistrer le réglage de Venture",
   "Override monitor bitrate": "Remplacer le débit des moniteurs",
   "Monitor stream (total)": "Flux des moniteurs (total)",
-  "Total bitrate shared across all streamed monitors.": "Débit total partagé entre tous les moniteurs diffusés."
+  "Total bitrate shared across all streamed monitors.": "Débit total partagé entre tous les moniteurs diffusés.",
+  "Launch arguments (optional)": "Arguments de lancement (facultatif)",
+  "Launch arguments…": "Arguments de lancement…",
+  "Could not save launch arguments": "Impossible d’enregistrer les arguments de lancement",
+  "Save": "Enregistrer"
 }

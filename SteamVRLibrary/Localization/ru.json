@@ -247,5 +247,9 @@
   "Could not save Venture setting": "Не удалось сохранить настройку Venture",
   "Override monitor bitrate": "Изменить битрейт мониторов",
   "Monitor stream (total)": "Трансляция мониторов (всего)",
-  "Total bitrate shared across all streamed monitors.": "Общий битрейт распределяется между всеми транслируемыми мониторами."
+  "Total bitrate shared across all streamed monitors.": "Общий битрейт распределяется между всеми транслируемыми мониторами.",
+  "Launch arguments (optional)": "Аргументы запуска (необязательно)",
+  "Launch arguments…": "Аргументы запуска…",
+  "Could not save launch arguments": "Не удалось сохранить аргументы запуска",
+  "Save": "Сохранить"
 }

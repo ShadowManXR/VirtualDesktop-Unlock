@@ -247,5 +247,9 @@
   "Could not save Venture setting": "Venture 설정을 저장하지 못했습니다",
   "Override monitor bitrate": "모니터 비트레이트 재정의",
   "Monitor stream (total)": "모니터 스트림(전체)",
-  "Total bitrate shared across all streamed monitors.": "전체 비트레이트는 스트리밍 중인 모든 모니터에 분배됩니다."
+  "Total bitrate shared across all streamed monitors.": "전체 비트레이트는 스트리밍 중인 모든 모니터에 분배됩니다.",
+  "Launch arguments (optional)": "실행 인수(선택 사항)",
+  "Launch arguments…": "실행 인수…",
+  "Could not save launch arguments": "실행 인수를 저장하지 못했습니다",
+  "Save": "저장"
 }

@@ -247,5 +247,9 @@
   "Could not save Venture setting": "无法保存 Venture 设置",
   "Override monitor bitrate": "自定义显示器码率",
   "Monitor stream (total)": "显示器串流（总计）",
-  "Total bitrate shared across all streamed monitors.": "总码率由所有正在串流的显示器共享。"
+  "Total bitrate shared across all streamed monitors.": "总码率由所有正在串流的显示器共享。",
+  "Launch arguments (optional)": "启动参数（可选）",
+  "Launch arguments…": "启动参数…",
+  "Could not save launch arguments": "无法保存启动参数",
+  "Save": "保存"
 }

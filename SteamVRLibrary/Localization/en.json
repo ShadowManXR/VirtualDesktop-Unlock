@@ -247,5 +247,9 @@
   "Could not save Venture setting": "Could not save Venture setting",
   "Override monitor bitrate": "Override monitor bitrate",
   "Monitor stream (total)": "Monitor stream (total)",
-  "Total bitrate shared across all streamed monitors.": "Total bitrate shared across all streamed monitors."
+  "Total bitrate shared across all streamed monitors.": "Total bitrate shared across all streamed monitors.",
+  "Launch arguments (optional)": "Launch arguments (optional)",
+  "Launch arguments…": "Launch arguments…",
+  "Could not save launch arguments": "Could not save launch arguments",
+  "Save": "Save"
 }

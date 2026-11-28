@@ -247,5 +247,9 @@
   "Could not save Venture setting": "تعذر حفظ إعداد Venture",
   "Override monitor bitrate": "تخصيص معدل بت شاشات العرض",
   "Monitor stream (total)": "بث شاشات العرض (الإجمالي)",
-  "Total bitrate shared across all streamed monitors.": "معدل البت الإجمالي مشترك بين جميع الشاشات التي يتم بثها."
+  "Total bitrate shared across all streamed monitors.": "معدل البت الإجمالي مشترك بين جميع الشاشات التي يتم بثها.",
+  "Launch arguments (optional)": "وسائط التشغيل (اختياري)",
+  "Launch arguments…": "وسائط التشغيل…",
+  "Could not save launch arguments": "تعذر حفظ وسائط التشغيل",
+  "Save": "حفظ"
 }

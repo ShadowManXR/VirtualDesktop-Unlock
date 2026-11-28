@@ -1,3 +1,5 @@
+using VirtualDesktop.Unlock;
+
 namespace SteamVRLibrary;
 
 internal sealed class CustomGameForm : Form
@@ -5,9 +7,10 @@ internal sealed class CustomGameForm : Form
     private readonly TextBox executable = new() { Dock = DockStyle.Fill };
     private readonly TextBox name = new() { Dock = DockStyle.Fill };
     private readonly TextBox cover = new() { Dock = DockStyle.Fill };
-    private readonly Action<string, string, string?> save;
+    private readonly TextBox arguments = new() {Dock=DockStyle.Fill,MaxLength=CustomGameCatalog.MaximumArgumentLength,RightToLeft=RightToLeft.No,AccessibleName="Launch arguments"};
+    private readonly Action<string, string, string?, string> save;
 
-    internal CustomGameForm(Action<string, string, string?> save)
+    internal CustomGameForm(Action<string, string, string?, string> save)
     {
         this.save = save;
         Text = Localizer.T("Add VR program");
@@ -16,27 +19,28 @@ internal sealed class CustomGameForm : Form
         MinimizeBox = MaximizeBox = false;
         ShowInTaskbar = false;
         AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(620, 260);
+        ClientSize = new Size(680, 310);
         BackColor = Color.FromArgb(14, 20, 31);
         ForeColor = Color.White;
         Font = new Font("Segoe UI", 10);
-        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(20), ColumnCount = 3, RowCount = 5 };
+        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(20), ColumnCount = 3, RowCount = 6 };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         AddRow(layout, 0, "VR executable", executable, () => Browse(executable, "Programs (*.exe)|*.exe"));
         AddRow(layout, 1, "Program name", name, null);
         AddRow(layout, 2, "Cover art (optional)", cover, () => Browse(cover, "Images (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg"));
+        AddRow(layout,3,"Launch arguments (optional)",arguments,null);
         var hint = new Label { Text = Localizer.T("Without cover art, the executable icon and program name are used."), AutoSize = true,
             Dock = DockStyle.Fill, Margin = new Padding(0, 12, 0, 12) };
-        layout.Controls.Add(hint, 0, 3);
+        layout.Controls.Add(hint, 0, 4);
         layout.SetColumnSpan(hint, 3);
         var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, FlowDirection = FlowDirection.RightToLeft, WrapContents = false };
         var add = new Button { Text = Localizer.T("Add"), AutoSize = true };
         var cancel = new Button { Text = Localizer.T("Cancel"), AutoSize = true, DialogResult = DialogResult.Cancel };
         add.Click += (_, _) => Save();
         buttons.Controls.AddRange([add, cancel]);
-        layout.Controls.Add(buttons, 0, 4);
+        layout.Controls.Add(buttons, 0, 5);
         layout.SetColumnSpan(buttons, 3);
         Controls.Add(layout);
         AcceptButton = add;
@@ -79,10 +83,30 @@ internal sealed class CustomGameForm : Form
     {
         try
         {
-            save(executable.Text.Trim(), name.Text.Trim(), cover.Text.Trim());
+            save(executable.Text.Trim(), name.Text.Trim(), cover.Text.Trim(),arguments.Text);
             DialogResult = DialogResult.OK;
             Close();
         }
         catch (Exception error) { LocalizedMessageBox.Show(this, error, "Could not add VR program", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+    }
+}
+
+internal sealed class CustomArgumentsForm : Form
+{
+    internal CustomArgumentsForm(string programName,string current,Action<string> save)
+    {
+        Text=Localizer.T("Launch arguments…");ClientSize=new Size(620,190);StartPosition=FormStartPosition.CenterParent;
+        FormBorderStyle=FormBorderStyle.FixedDialog;MaximizeBox=MinimizeBox=false;ShowInTaskbar=false;AutoScaleMode=AutoScaleMode.Dpi;
+        BackColor=Color.FromArgb(14,20,31);ForeColor=Color.White;Font=new Font("Segoe UI",10);
+        var grid=new TableLayoutPanel {Dock=DockStyle.Fill,Padding=new Padding(20),ColumnCount=1,RowCount=4};
+        grid.Controls.Add(new Label {Text=programName,AutoSize=true,MaximumSize=new Size(570,0)},0,0);
+        grid.Controls.Add(new Label {Text=Localizer.T("Launch arguments (optional)"),AutoSize=true,Margin=new Padding(0,10,0,5)},0,1);
+        var input=new TextBox {Text=current,Dock=DockStyle.Fill,MaxLength=CustomGameCatalog.MaximumArgumentLength,RightToLeft=RightToLeft.No,AccessibleName="Launch arguments"};grid.Controls.Add(input,0,2);
+        var buttons=new FlowLayoutPanel {Dock=DockStyle.Fill,AutoSize=true,FlowDirection=FlowDirection.RightToLeft,Margin=new Padding(0,14,0,0)};
+        var apply=new Button {Text=Localizer.T("Save"),AutoSize=true,AccessibleName="Save launch arguments"};
+        var cancel=new Button {Text=Localizer.T("Cancel"),DialogResult=DialogResult.Cancel,AutoSize=true};
+        apply.Click+=(_,_)=>{try{save(input.Text);DialogResult=DialogResult.OK;Close();}catch(Exception error){LocalizedMessageBox.Show(this,error,"Could not save launch arguments",MessageBoxButtons.OK,MessageBoxIcon.Warning);}};
+        buttons.Controls.AddRange([apply,cancel]);grid.Controls.Add(buttons,0,3);Controls.Add(grid);AcceptButton=apply;CancelButton=cancel;
+        RightToLeft=Localizer.IsRtl?RightToLeft.Yes:RightToLeft.No;RightToLeftLayout=Localizer.IsRtl;
     }
 }

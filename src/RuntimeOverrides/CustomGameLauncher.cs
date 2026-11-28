@@ -15,9 +15,11 @@ namespace VirtualDesktop.LibraryOverrides
         {
             try
             {
-                if (args.Length != 1) return 2;
+                if (args.Length < 1 || args.Length > 2) return 2;
                 string executable = Encoding.Unicode.GetString(Convert.FromBase64String(args[0]));
-                using (var game = VentureGameProcess.Start(executable, ""))
+                string arguments=args.Length==2?Encoding.Unicode.GetString(Convert.FromBase64String(args[1])):"";
+                VirtualDesktop.Unlock.CustomGameCatalog.ValidateArguments(arguments);
+                using (var game = VentureGameProcess.Start(executable, arguments))
                 {
                     while (game.HasRunningProcesses) Thread.Sleep(200);
                     game.Process.WaitForExit();

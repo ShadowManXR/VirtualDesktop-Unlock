@@ -161,7 +161,7 @@ namespace VirtualDesktop.LibraryOverrides
                     string[] values = { entry.Name, entry.Executable, "", Path.GetDirectoryName(entry.Executable), entry.Cover };
                     for (int index = 0; index < setters.Length; index++) setters[index].Invoke(game, new object[] { values[index] });
                     if (!exists) { add.Invoke(collection, new[] { game }); count++; }
-                    tiles[entry.DashboardId] = new Tile { Item = game, Launcher = entry.Executable, Arguments = "", Custom = true };
+                    tiles[entry.DashboardId] = new Tile { Item = game, Launcher = entry.Executable, Arguments = entry.Arguments, Custom = true };
                 }
             }
             return count;
@@ -291,7 +291,11 @@ namespace VirtualDesktop.LibraryOverrides
                 {
                     chooseRuntime.Invoke(null, new[] { tile.Item, null });
                     if (tile.Custom)
-                        Register(game, CustomGameLauncher.Extract(), Convert.ToBase64String(Encoding.Unicode.GetBytes(tile.Launcher)));
+                    {
+                        string launch=Convert.ToBase64String(Encoding.Unicode.GetBytes(tile.Launcher));
+                        if(tile.Arguments.Length!=0)launch+=" "+Convert.ToBase64String(Encoding.Unicode.GetBytes(tile.Arguments));
+                        Register(game, CustomGameLauncher.Extract(), launch);
+                    }
                     else Register(game, tile.Launcher, tile.Arguments);
                 }
                 catch (Exception error)

@@ -11,7 +11,7 @@ namespace VirtualDesktop.Unlock
     public sealed class CustomGameEntry
     {
         public uint Id;
-        public string Name = "", Executable = "", Cover = "";
+        public string Name = "", Executable = "", Cover = "", Arguments = "";
         public bool Selected;
 
         public ulong DashboardId { get { return 0x5644554300000000UL | Id; } }
@@ -19,6 +19,12 @@ namespace VirtualDesktop.Unlock
 
     public static class CustomGameCatalog
     {
+        public const int MaximumArgumentLength = 8000;
+        public static void ValidateArguments(string arguments)
+        {
+            if(arguments==null || arguments.Length>MaximumArgumentLength || arguments.IndexOf('\0')>=0)
+                throw new InvalidDataException("Launch arguments must be at most 8000 characters and cannot contain NUL.");
+        }
         public static string DefaultPath
         {
             get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Virtual Desktop Unlock", "CustomGames.xml"); }
@@ -51,7 +57,8 @@ namespace VirtualDesktop.Unlock
                     !paths.Add(Path.GetFullPath(exe)) || !Path.IsPathRooted(cover) ||
                     !Boolean.TryParse(element.GetAttribute("selected"), out selected))
                     throw new InvalidDataException("Invalid custom game entry.");
-                games.Add(new CustomGameEntry { Id = id, Name = name, Executable = Path.GetFullPath(exe), Cover = cover, Selected = selected });
+                string arguments=element.GetAttribute("arguments");ValidateArguments(arguments);
+                games.Add(new CustomGameEntry { Arguments = arguments, Id = id, Name = name, Executable = Path.GetFullPath(exe), Cover = cover, Selected = selected });
             }
             return games;
         }
@@ -77,11 +84,13 @@ namespace VirtualDesktop.Unlock
                     writer.WriteAttributeString("version", "1");
                     foreach (var game in games.OrderBy(game => game.Id))
                     {
+                        ValidateArguments(game.Arguments);
                         writer.WriteStartElement("Game");
                         writer.WriteAttributeString("id", game.Id.ToString(CultureInfo.InvariantCulture));
                         writer.WriteAttributeString("name", game.Name);
                         writer.WriteAttributeString("executable", game.Executable);
                         writer.WriteAttributeString("cover", game.Cover);
+                        if(game.Arguments.Length!=0)writer.WriteAttributeString("arguments",game.Arguments);
                         writer.WriteAttributeString("selected", XmlConvert.ToString(game.Selected));
                         writer.WriteEndElement();
                     }

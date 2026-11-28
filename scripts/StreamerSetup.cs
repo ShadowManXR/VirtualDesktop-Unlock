@@ -15,13 +15,13 @@ using System.Text;
 using System.Threading;
 using VirtualDesktop.Unlock;
 
-[assembly: AssemblyVersion("0.3.8.0")]
-[assembly: AssemblyFileVersion("0.3.8.0")]
+[assembly: AssemblyVersion("0.3.9.0")]
+[assembly: AssemblyFileVersion("0.3.9.0")]
 [assembly: AssemblyProduct("Virtual Desktop Unlock")]
 
 internal static class StreamerSetup
 {
-    private const string Title = "Virtual Desktop Unlock Installer - 0.3.8-alpha";
+    private const string Title = "Virtual Desktop Unlock Installer - 0.3.9-alpha";
     internal const string ProductName = "Virtual Desktop Unlock";
     internal const string UninstallKey = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\VirtualDesktopUnlock";
     internal const string InstalledFilesName = "installed-files.xml";
@@ -155,7 +155,7 @@ internal static class StreamerSetup
             int copied=0,total=Directory.GetFiles(staging,"*",SearchOption.AllDirectories).Length;
             changed=DeployFiles(staging,destination,file=>{if(update!=null)update("Installing application files...",(int)(100L*copied++/Math.Max(1,total)));});
             if(update!=null)update("Creating shortcuts and registering the application...",-1);
-            File.WriteAllText(Path.Combine(destination,"installed.txt"),"0.3.8-alpha");
+            File.WriteAllText(Path.Combine(destination,"installed.txt"),"0.3.9-alpha");
             string installer=Path.Combine(destination,"Virtual Desktop Unlock Installer.exe");
             if(!String.Equals(installer,Assembly.GetExecutingAssembly().Location,StringComparison.OrdinalIgnoreCase))
                 File.Copy(Assembly.GetExecutingAssembly().Location,installer,true);
@@ -190,7 +190,7 @@ internal static class StreamerSetup
     internal static Dictionary<string,object> RegistrationValues(string directory)
     {
         return new Dictionary<string,object> {
-            {"DisplayName",ProductName},{"DisplayVersion","0.3.8-alpha"},{"Publisher","ShadowManXR"},
+            {"DisplayName",ProductName},{"DisplayVersion","0.3.9-alpha"},{"Publisher","ShadowManXR"},
             {"InstallLocation",directory},{"DisplayIcon",Path.Combine(directory,ProductName+".exe")},
             {"UninstallString","\""+Path.Combine(directory,ProductName+" Installer.exe")+"\" --remove-app"},
             {"URLInfoAbout","https://github.com/ShadowManXR/VirtualDesktop-Unlock"},

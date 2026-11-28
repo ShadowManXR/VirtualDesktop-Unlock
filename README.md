@@ -2,7 +2,7 @@
 
 # Virtual Desktop Unlock
 
-**v0.3.8-alpha** · Windows x64 · Unofficial · MIT
+**v0.3.9-alpha** · Windows x64 · Unofficial · MIT
 
 An unofficial program for extending Virtual Desktop Streaming. Modifications are applied only to the back-end server component installed on Windows; the client requires no modification. Add custom Steam games, including games that use third-party VR mods, to Virtual Desktop's actual headset Games tab using the optional runtime helper. The desktop companion app organizes your installed Steam games, saves selections for the helper, and provides optional headset-specific bitrate ceilings. There is also an option to set application launch presets, such as for FPS, quality, and FOV tangent.
 
@@ -22,9 +22,9 @@ An unofficial program for extending Virtual Desktop Streaming. Modifications are
 
 Use **Add VR program** below the Steam games list to choose an executable, set its display name, and optionally choose cover art. Custom programs appear in dark green. Select one and use **Add to VR →** to include it in the headset's **Oculus Games** section, then restart Streamer using the link in the app. This requires the 0.3.2-alpha helper and verified Streamer 1.34.25.0. Venture integration can stay disabled. To delete an entry, move it back to **Steam games**, select it, and click **Delete**.
 
-Custom programs currently launch with their default arguments. Launch presets and button remaps are available for Steam games.
+Custom programs support an optional launch argument string, for example `-openxr --profile "VR mode"`. Enter it in **Add VR program**, or right-click an existing custom entry in either list and choose **Launch arguments…**. Apply library changes using the restart link before launching from VD. Existing entries without arguments launch as before. Launch presets and button remaps are available for Steam games.
 
-In **Bitrate profiles**, select **Override monitor bitrate** to set a **Monitor stream (total)** limit of 10–2000 Mbps for the selected headset and connection profile. The default value is **200 Mbps**; the override stays disabled until selected. Existing saved values are preserved. The total is shared across all streamed monitors; the headset desktop bitrate slider and measured network bandwidth still limit the result. Install the updated Streamer Helper **0.3.8.0** using the installer. Higher actual desktop bitrate and decoder stability still require a live headset check.
+In **Bitrate profiles**, select **Override monitor bitrate** to set a **Monitor stream (total)** limit of 10–2000 Mbps for the selected headset and connection profile. The default value is **200 Mbps**; the override stays disabled until selected. Existing saved values are preserved. The total is shared across all streamed monitors; the headset desktop bitrate slider and measured network bandwidth still limit the result. Install the updated Streamer Helper **0.3.9.0** using the installer. Higher actual desktop bitrate and decoder stability still require a live headset check.
 
 ## Download and run
 

@@ -247,5 +247,9 @@
   "Could not save Venture setting": "Venture の設定を保存できませんでした",
   "Override monitor bitrate": "モニターのビットレートを変更",
   "Monitor stream (total)": "モニターストリーム（合計）",
-  "Total bitrate shared across all streamed monitors.": "合計ビットレートは配信中のすべてのモニターで共有されます。"
+  "Total bitrate shared across all streamed monitors.": "合計ビットレートは配信中のすべてのモニターで共有されます。",
+  "Launch arguments (optional)": "起動引数（任意）",
+  "Launch arguments…": "起動引数…",
+  "Could not save launch arguments": "起動引数を保存できませんでした",
+  "Save": "保存"
 }

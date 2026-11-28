@@ -277,9 +277,23 @@ public sealed class LibraryForm : Form
         lists.Controls.Add(steamCard, 0, 0);
         addProgram.Click += (_, _) =>
         {
-            using var dialog = new CustomGameForm((exe, name, cover) => AddCustomProgram(exe, name, cover)) { Icon = Icon };
+            using var dialog = new CustomGameForm((exe, name, cover, arguments) => AddCustomProgram(exe, name, cover, arguments)) { Icon = Icon };
             dialog.ShowDialog(this);
         };
+        foreach(var list in new[]{steam,vr})
+        {
+            var menu=new ContextMenuStrip();var edit=new ToolStripMenuItem(Localizer.T("Launch arguments…"));menu.Items.Add(edit);
+            list.Disposed+=(_,_)=>menu.Dispose();
+            menu.Opening+=(_,e)=>{menu.RightToLeft=Localizer.IsRtl?RightToLeft.Yes:RightToLeft.No;edit.Text=Localizer.T("Launch arguments…");e.Cancel=!ready || busy || list.SelectedItems.Count!=1 || !((Game)list.SelectedItems[0].Tag!).IsCustom;};
+            edit.Click+=(_,_)=>{
+                if(list.SelectedItems.Count!=1 || !((Game)list.SelectedItems[0].Tag!).IsCustom)return;
+                var selected=(Game)list.SelectedItems[0].Tag!;
+                var entry=customGames.Entries.Single(item=>item.Id.ToString(System.Globalization.CultureInfo.InvariantCulture)==selected.Id);
+                using var dialog=new CustomArgumentsForm(entry.Name,entry.Arguments,value=>{customGames.SetArguments(entry.Id,value);UpdateButtons();}) {Icon=Icon};
+                dialog.ShowDialog(this);
+            };
+            list.ContextMenuStrip=menu;
+        }
         deleteProgram.Click += (_, _) =>
         {
             try { DeleteCustomPrograms(); }
@@ -623,9 +637,9 @@ public sealed class LibraryForm : Form
         catch (Exception e) { LocalizedMessageBox.Show(this, e, "Could not save — move cancelled", MessageBoxButtons.OK, MessageBoxIcon.Error); }
     }
 
-    internal Game AddCustomProgram(string executable, string name, string? cover)
+    internal Game AddCustomProgram(string executable, string name, string? cover, string arguments = "")
     {
-        var game = customGames.Add(executable, name, cover, scan.Games.Select(game => game.Id));
+        var game = customGames.Add(executable, name, cover, scan.Games.Select(game => game.Id),arguments);
         scan = scan with { Games = scan.Games.Where(game => !game.IsCustom).Concat(customGames.Games).ToList() };
         Populate();
         return game;

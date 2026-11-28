@@ -2,7 +2,7 @@
 param([string]$StreamerPath,[switch]$SkipTests)
 $ErrorActionPreference='Stop'
 $root=$PSScriptRoot
-$version='0.3.8-alpha'
+$version='0.3.9-alpha'
 $env:DOTNET_CLI_HOME=Join-Path $root '.dotnet-build'
 $env:DOTNET_CLI_TELEMETRY_OPTOUT='1'
 $env:DOTNET_GENERATE_ASPNET_CERTIFICATE='false'
@@ -35,7 +35,7 @@ $webpArchive=Join-Path $dependencies 'libwebp-1.6.0-windows-x64.zip'
 Expand-Archive -LiteralPath $webpArchive -DestinationPath $work
 $decoder=Join-Path $work 'libwebp-1.6.0-windows-x64\bin\dwebp.exe'
 $customLauncher=Join-Path $work 'CustomGameLauncher.exe'
-& $compiler /nologo /target:winexe /platform:x64 ('/out:'+$customLauncher) (Join-Path $root 'src\RuntimeOverrides\CustomGameLauncher.cs') (Join-Path $root 'src\RuntimeOverrides\VentureGameProcess.cs')
+& $compiler /nologo /target:winexe /platform:x64 ('/out:'+$customLauncher) (Join-Path $root 'src\RuntimeOverrides\CustomGameLauncher.cs') (Join-Path $root 'src\RuntimeOverrides\VentureGameProcess.cs') (Join-Path $root 'Shared\CustomGameCatalog.cs')
 if($LASTEXITCODE -ne 0){throw 'Custom game launcher build failed.'}
 $ventureSources=@('/reference:System.Web.Extensions.dll','/reference:System.Drawing.dll',
     "/resource:$decoder,VDUnlock.dwebp.exe",

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.9-alpha — 2026-11-28
+
+- Add an optional launch argument string when adding a third-party VR executable, with a context-menu editor for existing entries in either game list.
+- Preserve arguments across library selection changes and pass them through the custom-game supervisor without shell interpretation, retaining quoted values and Unicode. Existing entries default to empty arguments.
+
 ## 0.3.8-alpha — 2026-11-28
 
 - Fix integration updates launched beside the bundled .NET runtime by resolving Streamer metadata against Windows .NET Framework libraries before application-directory probing. Log preflight errors to installer-bootstrap.log.
