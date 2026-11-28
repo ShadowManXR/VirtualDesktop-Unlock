@@ -244,5 +244,8 @@
   "Additional sharpening": "Nitidez adicional",
   "Sharpening strength": "Intensidad de nitidez",
   "Show Venture games in Oculus Games (restart Streamer)": "Mostrar juegos de Venture en Oculus Games (reiniciar Streamer)",
-  "Could not save Venture setting": "No se pudo guardar el ajuste de Venture"
+  "Could not save Venture setting": "No se pudo guardar el ajuste de Venture",
+  "Override monitor bitrate": "Personalizar la tasa de bits de los monitores",
+  "Monitor stream (total)": "Transmisión de monitores (total)",
+  "Total bitrate shared across all streamed monitors.": "Tasa de bits total compartida entre todos los monitores transmitidos."
 }

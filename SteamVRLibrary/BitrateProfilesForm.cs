@@ -10,10 +10,10 @@ public sealed class BitrateProfilesForm : Form
     {
         Text = "Bitrate profiles — Virtual Desktop Unlock";
         BackColor = Color.FromArgb(14, 20, 31); ForeColor = Color.White; Font = new Font("Segoe UI", 10);
-        ClientSize = new Size(720, 440); FormBorderStyle = FormBorderStyle.FixedDialog; AutoScroll = true;
+        ClientSize = new Size(720, 560); FormBorderStyle = FormBorderStyle.FixedDialog; AutoScroll = true;
         MaximizeBox = MinimizeBox = false; ShowInTaskbar = false; StartPosition = FormStartPosition.CenterParent; AutoScaleMode = AutoScaleMode.Dpi;
         var config = preferences.Configuration.Copy();
-        root = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Padding = new Padding(24), ColumnCount = 2, RowCount = 11 };
+        root = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Padding = new Padding(24), ColumnCount = 2, RowCount = 14 };
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 58)); root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 42));
         for (int i = 0; i < root.RowCount; i++) root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         Controls.Add(root);
@@ -31,33 +31,38 @@ public sealed class BitrateProfilesForm : Form
         root.Controls.Add(custom, 0, 3); root.SetColumnSpan(custom, 2);
         NumericUpDown Limit(string name, int row)
         {
-            root.Controls.Add(new Label { Text = name + " (" + Localizer.T("Mbps") + ")", Dock = DockStyle.Top, AutoSize = true, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft }, 0, row);
+            root.Controls.Add(new Label { Text = Localizer.T(name) + " (" + Localizer.T("Mbps") + ")", Dock = DockStyle.Top, AutoSize = true, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft }, 0, row);
             var value = new NumericUpDown { Minimum = 10, Maximum = 2000, Increment = 25, ThousandsSeparator = true, Dock = DockStyle.Fill, AccessibleName = name };
             root.Controls.Add(value, 1, row); return value;
         }
         var h264 = Limit("H.264 / H.264+", 4); var hevc = Limit("H.265 / HEVC 10-bit", 5); var av1 = Limit("AV1 / AV1 10-bit", 6);
+        var desktopOverride=new CheckBox {Text="Override monitor bitrate",AutoSize=true,AccessibleName="Override monitor bitrate"};
+        root.Controls.Add(desktopOverride,0,7);root.SetColumnSpan(desktopOverride,2);
+        var desktop=Limit("Monitor stream (total)",8);
+        var desktopNote=new Label {Text="Total bitrate shared across all streamed monitors.",AutoSize=true,Dock=DockStyle.Top,ForeColor=Color.FromArgb(255,171,83)};
+        root.Controls.Add(desktopNote,0,9);root.SetColumnSpan(desktopNote,2);
         var warningColor = Color.FromArgb(255, 171, 83);
         var note = new Label { Text = "Unconfigured headsets keep stock limits. The bitrate slider and automatic network limiting still apply.", Dock = DockStyle.Top, AutoSize = true, ForeColor = warningColor };
-        root.Controls.Add(note, 0, 7); root.SetColumnSpan(note, 2);
+        root.Controls.Add(note, 0, 10); root.SetColumnSpan(note, 2);
         var quest3 = BitrateConfiguration.CreateQuest3Profile();
         var clientNote = new Label
         {
             Text = "With custom limits enabled, the client still displays the stock bitrate. The actual stream bitrate can be higher.",
             Dock = DockStyle.Top, AutoSize = true, ForeColor = warningColor
         };
-        root.Controls.Add(clientNote, 0, 8); root.SetColumnSpan(clientNote, 2);
+        root.Controls.Add(clientNote, 0, 11); root.SetColumnSpan(clientNote, 2);
         var recommendation = new Label
         {
             Text = Localizer.T("Recommended for Quest 3: H.264 {0} Mbps, H.265 {1} Mbps, AV1 {2} Mbps.",
                 quest3.H264Mbps, quest3.HevcMbps, quest3.Av1Mbps),
             Dock = DockStyle.Top, AutoSize = true, ForeColor = Color.FromArgb(123, 220, 136)
         };
-        root.Controls.Add(recommendation, 0, 9); root.SetColumnSpan(recommendation, 2);
+        root.Controls.Add(recommendation, 0, 12); root.SetColumnSpan(recommendation, 2);
         int previous = -1; bool loading = false;
         void Commit()
         {
             if (previous < 0) return;
-            if (custom.Checked) config.Profiles[previous] = new BitrateProfile((int)h264.Value, (int)hevc.Value, (int)av1.Value);
+            if (custom.Checked) config.Profiles[previous] = new BitrateProfile((int)h264.Value, (int)hevc.Value, (int)av1.Value, desktopOverride.Checked?(int)desktop.Value:0);
             else config.Profiles.Remove(previous);
         }
         void LoadHeadset()
@@ -70,9 +75,12 @@ public sealed class BitrateProfilesForm : Form
             var exists = config.Profiles.TryGetValue(previous, out var p);
             p ??= previous == BitrateConfiguration.Quest3 ? quest3 : new BitrateProfile(1000, 300, 250);
             custom.Checked = exists; h264.Value = p.H264Mbps; hevc.Value = p.HevcMbps; av1.Value = p.Av1Mbps;
+            desktopOverride.Checked=p.DesktopMbps!=0;desktop.Value=p.DesktopMbps!=0?p.DesktopMbps:BitrateConfiguration.DefaultDesktopMbps;
+            desktopOverride.Enabled=exists;desktop.Enabled=exists && desktopOverride.Checked;
             h264.Enabled = hevc.Enabled = av1.Enabled = exists; loading = false;
         }
-        custom.CheckedChanged += (_, _) => { if (!loading) h264.Enabled = hevc.Enabled = av1.Enabled = custom.Checked; };
+        custom.CheckedChanged += (_, _) => { if (!loading) {h264.Enabled = hevc.Enabled = av1.Enabled = custom.Checked;desktopOverride.Enabled=custom.Checked;desktop.Enabled=custom.Checked && desktopOverride.Checked;} };
+        desktopOverride.CheckedChanged+=(_,_)=>{if(!loading)desktop.Enabled=custom.Checked && desktopOverride.Checked;};
         headsets.SelectedIndexChanged += (_, _) => LoadHeadset();
         connection.SelectedIndexChanged += (_, _) => LoadHeadset();
         headsets.BindingContext = new BindingContext();
@@ -84,7 +92,7 @@ public sealed class BitrateProfilesForm : Form
             try { Commit(); preferences.Save(config); DialogResult = DialogResult.OK; Close(); }
             catch (Exception e) { LocalizedMessageBox.Show(this, e, "Could not save bitrate profiles", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         };
-        root.Controls.Add(cancel, 0, 10); root.Controls.Add(save, 1, 10);
+        root.Controls.Add(cancel, 0, 13); root.Controls.Add(save, 1, 13);
         AcceptButton = save; CancelButton = cancel;
         Localizer.Apply(this);
         baseClient = ClientSize;

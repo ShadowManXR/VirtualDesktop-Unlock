@@ -54,6 +54,7 @@ public static class BitrateHookTest
             Check(Limit(1001,6,false)==275000000 && Limit(1001,5,false)==800000000,"Separate codec values apply to Quest 3S only");
             TestEncoderPath();
             TestNativeDiagnostics();
+            if(updatedStreamer)TestDesktopPath(config);
             config.Enabled=false;Apply(config);
             Check(Limit(1000,1,false)==200000000 && Limit(1000,5,false)==500000000 && Limit(1000,2,false)==200000000 && Limit(1000,10,false)==200000000,"Disabling restores stock H264, H264+, HEVC and AV1 ceilings");
             File.WriteAllText(path,"<!DOCTYPE x [<!ENTITY x SYSTEM 'file:///not-allowed'>]><BitrateOverrides version='1' enabled='true'>&x;</BitrateOverrides>");
@@ -67,6 +68,53 @@ public static class BitrateHookTest
             Console.WriteLine("Bitrate server checks passed: "+checks);return 0;
         }
         catch(Exception e){Console.WriteLine("FAIL "+e);return 1;}
+    }
+    private static bool Calls(MethodInfo method,MethodInfo target)
+    {
+        var body=method.GetMethodBody();if(body==null)return false;byte[] code=body.GetILAsByteArray();
+        for(int index=0;index+4<code.Length;index++)if((code[index]==0x28 || code[index]==0x6f) && BitConverter.ToInt32(code,index+1)==target.MetadataToken)return true;
+        return false;
+    }
+    private static void TestDesktopPath(BitrateConfiguration config)
+    {
+        var maximum=(MethodInfo)StreamerProfile.Method(assembly.ManifestModule,0x060212CA);
+        var slider=Array.Find(maximum.DeclaringType.GetMethods(All),m=>m.IsStatic && m.ReturnType==typeof(int) && m.GetParameters().Length==2 && m.GetParameters()[0].ParameterType==maximum.GetParameters()[0].ParameterType && m.GetParameters()[1].ParameterType==typeof(float));
+        Func<int,int> limit=id=>(int)maximum.Invoke(null,new[]{EnumValue("Xenko.VR.HmdType",id)});
+        Func<float,int> target=value=>(int)slider.Invoke(null,new[]{EnumValue("Xenko.VR.HmdType",1000),(object)value});
+        Check(limit(1000)==120000000,"Unset monitor override preserves Quest 3 desktop ceiling");
+        config.WiFiProfiles[1000].DesktopMbps=240;config.EthernetProfiles[1000].DesktopMbps=360;Apply(config);
+        Check(limit(1000)==240000000 && target(0.5f)==122000000 && limit(1001)==120000000,"Desktop ceiling override keeps slider scaling and unconfigured headsets independent");
+        config.Connection=BitrateConnection.Ethernet;Apply(config);Check(limit(1000)==360000000,"Desktop ceiling follows the selected connection profile");
+        config.Connection=BitrateConnection.WiFi;Apply(config);
+        var mobile=SettingsSingleton("VirtualDesktop.Mobile.SharedMobileSettings");var user=SettingsSingleton("VirtualDesktop.Mobile.SharedUserSettings");var shared=SettingsSingleton("VirtualDesktop.Mobile.SharedStreamerSettings");
+        user.GetType().GetField("_desktopBitrateLimit",All).SetValue(user,1f);
+        var update=mobile.GetType().GetMethod("UpdateDesktopBitrate",All);
+        mobile.GetType().GetField("_measuredBandwidth",All).SetValue(mobile,200000000);update.Invoke(mobile,null);
+        Check((int)mobile.GetType().GetProperty("DesktopBitrate").GetValue(mobile,null)==200000000,"Desktop override retains measured network bandwidth limiting");
+        mobile.GetType().GetField("_measuredBandwidth",All).SetValue(mobile,1200000000);update.Invoke(mobile,null);
+        shared.GetType().GetField("_streamingSource",All).SetValue(shared,Enum.ToObject(assembly.GetType("VirtualDesktop.Net.StreamingSource"),0));
+        var dynamicSettings=Singleton("VirtualDesktop.Streamer.DynamicSettings");dynamicSettings.GetType().GetField("_isConnected",All).SetValue(dynamicSettings,true);
+        var ownerType=assembly.GetType("VirtualDesktop.Streamer.DesktopStreamer");var owner=FormatterServices.GetUninitializedObject(ownerType);GC.SuppressFinalize(owner);
+        var slots=Array.Find(ownerType.GetFields(All),f=>f.FieldType.IsArray && f.FieldType.GetElementType().DeclaringType==ownerType);
+        var element=slots.FieldType.GetElementType();var rate=StreamerProfile.Field(assembly.ManifestModule,0x04014DB6);
+        var encoderField=Array.Find(element.GetFields(All),f=>f.FieldType==rate.DeclaringType);
+        var concrete=Array.FindLast(assembly.GetTypes(),t=>!t.IsAbstract && rate.DeclaringType.IsAssignableFrom(t));
+        var monitors=Array.CreateInstance(element,2);var encoders=new List<object>();
+        for(int i=0;i<2;i++){var encoder=FormatterServices.GetUninitializedObject(concrete);GC.SuppressFinalize(encoder);encoders.Add(encoder);var record=Activator.CreateInstance(element);encoderField.SetValue(record,encoder);monitors.SetValue(record,i);}
+        slots.SetValue(owner,monitors);
+        var forward=Array.Find(ownerType.GetMethods(All),m=>m.DeclaringType==ownerType && m.ReturnType==typeof(void) && m.GetParameters().Length==0 && Calls(m,mobile.GetType().GetProperty("DesktopBitrate").GetGetMethod()));
+        forward.Invoke(owner,null);
+        Check((int)rate.GetValue(encoders[0])==120000000 && (int)rate.GetValue(encoders[1])==120000000,"Stock desktop forwarding splits a 240 Mbps total across two monitor encoders");
+        int notifications=0;EventHandler changed=(sender,e)=>notifications++;
+        user.GetType().GetEvent("DesktopBitrateLimitChanged").AddEventHandler(user,changed);
+        try{config.WiFiProfiles[1000].DesktopMbps=300;config.Save(path);BitrateRuntime.RefreshNow(true);Check(notifications>0,"Profile refresh raises the desktop bitrate change event used by Streamer");}finally{user.GetType().GetEvent("DesktopBitrateLimitChanged").RemoveEventHandler(user,changed);}
+        config.Enabled=false;Apply(config);update.Invoke(mobile,null);Check(limit(1000)==120000000,"Disabling bitrate overrides restores the stock desktop ceiling");
+        config.Enabled=true;config.WiFiProfiles[1000].DesktopMbps=0;config.EthernetProfiles[1000].DesktopMbps=0;Apply(config);
+        Check(limit(1000)==120000000 && Limit(1000,10,false)==250000000,"Disabling only monitor override retains the independent VR profile");
+    }
+    private static object SettingsSingleton(string name)
+    {
+        var type=assembly.GetType(name);return type.BaseType.GetProperty("Default",BindingFlags.Static|BindingFlags.Public|BindingFlags.FlattenHierarchy).GetValue(null,null);
     }
     private static object EnumValue(string name,int value){return Enum.ToObject(assembly.GetType(name),value);}
     private static int Limit(int headset,int codec,bool foveated){return (int)ceiling.Invoke(null,new[]{EnumValue("Xenko.VR.HmdType",headset),EnumValue("VirtualDesktop.Net.VideoCodec",codec),(object)foveated});}

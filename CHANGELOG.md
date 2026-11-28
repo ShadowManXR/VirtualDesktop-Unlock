@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.8-alpha — 2026-11-28
+
+- Fix integration updates launched beside the bundled .NET runtime by resolving Streamer metadata against Windows .NET Framework libraries before application-directory probing. Log preflight errors to installer-bootstrap.log.
+
+- Default the monitor bitrate control to 200 Mbps while preserving existing saved values and the opt-in override.
+- Add an optional monitor-stream bitrate limit in Bitrate profiles, saved separately per headset and Wi-Fi/Ethernet profile. The total is shared across streamed monitors and stays disabled by default.
+- Update the Streamer Helper to 0.3.8.0 with a verified desktop bitrate ceiling hook and live desktop-change notifications, while retaining slider scaling and network bandwidth limiting.
+
 ## 0.3.7-alpha — 2026-11-26
 
 - Show a responsive installation progress window during compatibility analysis, Streamer integration, file copying, and app registration.

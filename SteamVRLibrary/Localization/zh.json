@@ -244,5 +244,8 @@
   "Additional sharpening": "额外锐化",
   "Sharpening strength": "锐化强度",
   "Show Venture games in Oculus Games (restart Streamer)": "在 Oculus Games 中显示 Venture 游戏（需要重启 Streamer）",
-  "Could not save Venture setting": "无法保存 Venture 设置"
+  "Could not save Venture setting": "无法保存 Venture 设置",
+  "Override monitor bitrate": "自定义显示器码率",
+  "Monitor stream (total)": "显示器串流（总计）",
+  "Total bitrate shared across all streamed monitors.": "总码率由所有正在串流的显示器共享。"
 }

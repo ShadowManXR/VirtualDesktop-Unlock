@@ -14,13 +14,15 @@ namespace VirtualDesktop.Unlock
         public int H264Mbps;
         public int HevcMbps;
         public int Av1Mbps;
-        public BitrateProfile(int h264, int hevc, int av1) { H264Mbps = h264; HevcMbps = hevc; Av1Mbps = av1; }
-        public BitrateProfile Copy() { return new BitrateProfile(H264Mbps, HevcMbps, Av1Mbps); }
+        public int DesktopMbps; // Zero keeps Virtual Desktop's normal desktop ceiling.
+        public BitrateProfile(int h264, int hevc, int av1, int desktop = 0) { H264Mbps = h264; HevcMbps = hevc; Av1Mbps = av1; DesktopMbps = desktop; }
+        public BitrateProfile Copy() { return new BitrateProfile(H264Mbps, HevcMbps, Av1Mbps, DesktopMbps); }
     }
 
     public sealed class BitrateConfiguration
     {
         public const int Quest3 = 1000;
+        public const int DefaultDesktopMbps = 200;
         public static BitrateProfile CreateQuest3Profile() { return new BitrateProfile(800, 222, 222); }
         public bool Enabled;
         public BitrateConnection Connection;
@@ -75,6 +77,8 @@ namespace VirtualDesktop.Unlock
                         ? result.WiFiProfiles : result.EthernetProfiles;
                     if (profiles.ContainsKey(headset)) throw new InvalidDataException("Invalid or duplicate headset bitrate profile.");
                     var profile = new BitrateProfile(ReadMbps(reader,"h264"), ReadMbps(reader,"hevc"), ReadMbps(reader,"av1"));
+                    var desktop=reader.GetAttribute("desktop");
+                    if(desktop!=null)profile.DesktopMbps=ReadMbps(reader,"desktop");
                     profiles.Add(headset, profile);
                     if (legacy) result.EthernetProfiles.Add(headset, profile.Copy());
                 }
@@ -121,9 +125,10 @@ namespace VirtualDesktop.Unlock
             foreach (int headset in keys)
             {
                 var p = profiles[headset];
-                if (!Headsets.ContainsKey(headset) || p.H264Mbps < 10 || p.H264Mbps > 2000 || p.HevcMbps < 10 || p.HevcMbps > 2000 || p.Av1Mbps < 10 || p.Av1Mbps > 2000) throw new InvalidDataException("Invalid bitrate profile.");
+                if (!Headsets.ContainsKey(headset) || p.H264Mbps < 10 || p.H264Mbps > 2000 || p.HevcMbps < 10 || p.HevcMbps > 2000 || p.Av1Mbps < 10 || p.Av1Mbps > 2000 || (p.DesktopMbps != 0 && (p.DesktopMbps < 10 || p.DesktopMbps > 2000))) throw new InvalidDataException("Invalid bitrate profile.");
                 writer.WriteStartElement("Profile"); writer.WriteAttributeString("headset",headset.ToString());
                 writer.WriteAttributeString("connection", connection.ToString());
+                if(p.DesktopMbps!=0)writer.WriteAttributeString("desktop",p.DesktopMbps.ToString());
                 writer.WriteAttributeString("h264",p.H264Mbps.ToString()); writer.WriteAttributeString("hevc",p.HevcMbps.ToString()); writer.WriteAttributeString("av1",p.Av1Mbps.ToString()); writer.WriteEndElement();
             }
         }
@@ -131,6 +136,11 @@ namespace VirtualDesktop.Unlock
         {
             if (!File.Exists(path)) return "missing";
             using (var sha = SHA256.Create()) return BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(path))).Replace("-", "").ToLowerInvariant();
+        }
+        public int DesktopLimit(int headset,int stock)
+        {
+            BitrateProfile profile;
+            return Enabled && Profiles.TryGetValue(headset,out profile) && profile.DesktopMbps!=0 ? checked(profile.DesktopMbps*1000000) : stock;
         }
         public int Limit(int headset, int codec, int stock)
         {

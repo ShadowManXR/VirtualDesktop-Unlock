@@ -244,5 +244,8 @@
   "Additional sharpening": "追加のシャープ化",
   "Sharpening strength": "シャープ化の強度",
   "Show Venture games in Oculus Games (restart Streamer)": "Oculus Games に Venture のゲームを表示（Streamer の再起動が必要）",
-  "Could not save Venture setting": "Venture の設定を保存できませんでした"
+  "Could not save Venture setting": "Venture の設定を保存できませんでした",
+  "Override monitor bitrate": "モニターのビットレートを変更",
+  "Monitor stream (total)": "モニターストリーム（合計）",
+  "Total bitrate shared across all streamed monitors.": "合計ビットレートは配信中のすべてのモニターで共有されます。"
 }

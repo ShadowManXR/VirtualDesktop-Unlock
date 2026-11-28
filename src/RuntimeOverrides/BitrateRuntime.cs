@@ -18,6 +18,7 @@ namespace VirtualDesktop.LibraryOverrides
     {
         private static volatile BitrateConfiguration current = new BitrateConfiguration();
         private static readonly Dictionary<long, int> stock = new Dictionary<long, int>();
+        private static readonly Dictionary<int,int> desktopStock=new Dictionary<int,int>();
         private static Assembly streamer;
         private static Action<string> log;
         private static DispatcherTimer timer;
@@ -63,17 +64,15 @@ namespace VirtualDesktop.LibraryOverrides
             // Install once, before client streaming starts. Runtime toggles only swap an immutable
             // configuration reference; they never rewrite running machine code again.
             var replacement = typeof(BitrateRuntime).GetMethod("Dispatch", BindingFlags.Static | BindingFlags.NonPublic);
-            RuntimeHelpers.PrepareMethod(method.MethodHandle); RuntimeHelpers.PrepareMethod(replacement.MethodHandle);
-            IntPtr address = method.MethodHandle.GetFunctionPointer();
-            byte[] prologue = new byte[13]; Marshal.Copy(address,prologue,0,prologue.Length);
-            byte[] expected = {0x55,0x57,0x56,0x53,0x48,0x83,0xec,0x28,0x48,0x8d,0x6c,0x24,0x40};
-            for (int i=0;i<expected.Length;i++) if (prologue[i] != expected[i]) throw new NotSupportedException("Unexpected JIT entry; bitrate hook was not applied.");
-            byte[] jump = new byte[12]; jump[0]=0x48; jump[1]=0xb8;
-            Array.Copy(BitConverter.GetBytes(replacement.MethodHandle.GetFunctionPointer().ToInt64()),0,jump,2,8); jump[10]=0xff; jump[11]=0xe0;
-            uint old;
-            if (!VirtualProtect(address,(UIntPtr)jump.Length,0x40,out old)) throw new System.ComponentModel.Win32Exception();
-            try { Marshal.Copy(jump,0,address,jump.Length); FlushInstructionCache(Process.GetCurrentProcess().Handle,address,(UIntPtr)jump.Length); }
-            finally { uint ignored; VirtualProtect(address,(UIntPtr)jump.Length,old,out ignored); }
+            InstallRedirect(method,replacement,new byte[]{0x55,0x57,0x56,0x53,0x48,0x83,0xec,0x28,0x48,0x8d,0x6c,0x24,0x40});
+            if(updatedStreamer)
+            {
+                var desktop=(MethodInfo)StreamerProfile.Method(assembly.ManifestModule,0x060212CA);
+                if(!desktop.IsStatic || desktop.ReturnType!=typeof(int) || desktop.GetParameters().Length!=1 || desktop.GetParameters()[0].ParameterType.FullName!="Xenko.VR.HmdType")throw new MissingMethodException("Unexpected desktop bitrate ceiling signature.");
+                foreach(object headset in Enum.GetValues(desktop.GetParameters()[0].ParameterType))desktopStock[Convert.ToInt32(headset)]=(int)desktop.Invoke(null,new[]{headset});
+                InstallRedirect(desktop,typeof(BitrateRuntime).GetMethod("DesktopDispatch",BindingFlags.Static|BindingFlags.NonPublic),new byte[]{0x55,0x56,0x48,0x83,0xec,0x38,0x48,0x8d,0x6c,0x24,0x40,0x48,0x89,0x65,0xe0});
+                log("Desktop monitor bitrate hook installed; limits are shared across monitors.");
+            }
             installed = true;
             log("Bitrate hook installed; stock fallback captured; profile updates are atomic.");
             RefreshNow(false);
@@ -84,6 +83,23 @@ namespace VirtualDesktop.LibraryOverrides
                 timer.Tick += delegate { RefreshNow(true); ReportDiagnostics(); };
                 timer.Start();
             }
+        }
+
+        private static void InstallRedirect(MethodInfo method,MethodInfo replacement,byte[] expected)
+        {
+            RuntimeHelpers.PrepareMethod(method.MethodHandle);RuntimeHelpers.PrepareMethod(replacement.MethodHandle);
+            IntPtr address=method.MethodHandle.GetFunctionPointer();var prologue=new byte[expected.Length];Marshal.Copy(address,prologue,0,prologue.Length);
+            for(int i=0;i<expected.Length;i++)if(prologue[i]!=expected[i])throw new NotSupportedException("Unexpected bitrate JIT entry; hook was not applied.");
+            var jump=new byte[12];jump[0]=0x48;jump[1]=0xb8;Array.Copy(BitConverter.GetBytes(replacement.MethodHandle.GetFunctionPointer().ToInt64()),0,jump,2,8);jump[10]=0xff;jump[11]=0xe0;
+            uint old;if(!VirtualProtect(address,(UIntPtr)jump.Length,0x40,out old))throw new System.ComponentModel.Win32Exception();
+            try{Marshal.Copy(jump,0,address,jump.Length);FlushInstructionCache(Process.GetCurrentProcess().Handle,address,(UIntPtr)jump.Length);}
+            finally{uint ignored;VirtualProtect(address,(UIntPtr)jump.Length,old,out ignored);}
+        }
+        [MethodImpl(MethodImplOptions.NoInlining|MethodImplOptions.NoOptimization)]
+        private static int DesktopDispatch(int headset)
+        {
+            int baseline;if(!desktopStock.TryGetValue(headset,out baseline))return 120000000;
+            return current.DesktopLimit(headset,baseline);
         }
 
         private static long Key(int headset, int codec, bool foveated) { return ((long)(uint)headset << 32) | ((long)(uint)codec << 1) | (foveated ? 1L : 0L); }
@@ -118,7 +134,9 @@ namespace VirtualDesktop.LibraryOverrides
                 revision = nextRevision;
                 failedRevision = null;
                 if (notify) NotifyTargets();
-                WriteStatus(true,null);
+                bool desktopUnsupported=false;
+                if(!updatedStreamer && next.Enabled)foreach(var profile in next.Profiles.Values)if(profile.DesktopMbps!=0)desktopUnsupported=true;
+                WriteStatus(!desktopUnsupported,desktopUnsupported?"Monitor bitrate overrides are unavailable on this legacy Streamer build.":null,desktopUnsupported);
                 log("Bitrate profiles applied; enabled="+next.Enabled+"; connection profile="+next.Connection+"; revision="+revision+"; Quest3 ceilings="+Dispatch(1000,1,false)+","+Dispatch(1000,2,false)+","+Dispatch(1000,10,false));
             }
             catch (Exception e)
@@ -139,6 +157,8 @@ namespace VirtualDesktop.LibraryOverrides
             var type=streamer.GetType("VirtualDesktop.Mobile.SharedUserSettings",true);
             var instance=type.BaseType.GetProperty("Default",BindingFlags.Static|BindingFlags.Public|BindingFlags.FlattenHierarchy).GetValue(null,null);
             type.GetMethod("OnVRBitrateLimitChanged",BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic).Invoke(instance,new object[] { EventArgs.Empty });
+            mobileType.GetMethod("UpdateDesktopBitrate",BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic).Invoke(mobile,null);
+            type.GetMethod("OnDesktopBitrateLimitChanged",BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic).Invoke(instance,new object[]{EventArgs.Empty});
             // OculusStreamer does not subscribe to VRBitrateLimitChanged. Its existing
             // forwarding routine must also refresh any already-created encoder wrappers.
             var encoderOwner=FindEncoderOwner(mobile);
@@ -225,6 +245,7 @@ namespace VirtualDesktop.LibraryOverrides
                 "; source="+Value(shared,"StreamingSource")+
                 "; autoAdjust="+Value(shared,"AutoAdjustBitrate")+
                 "; slider="+Convert.ToSingle(Value(user,"VRBitrateLimit")).ToString("R",CultureInfo.InvariantCulture)+
+                "; desktopTarget="+Value(mobile,"DesktopBitrate")+
                 "; measuredBandwidth="+Value(mobile,"MeasuredBandwidth")+
                 "; spacewarp="+Value(mobile,"UseSpacewarp")+
                 "; foveated="+Value(mobile,"FoveatedStreaming")+

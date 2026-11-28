@@ -29,18 +29,26 @@ internal sealed class CompatibilityAnalysis
     {
         var loaded = AppDomain.CurrentDomain.ReflectionOnlyGetAssemblies().FirstOrDefault(a => a.FullName == args.Name);
         if (loaded != null) return loaded;
-        try { return Assembly.ReflectionOnlyLoad(args.Name); }
-        catch (FileNotFoundException)
+        string name = new AssemblyName(args.Name).Name + ".dll";
+        string framework = System.Runtime.InteropServices.RuntimeEnvironment.GetRuntimeDirectory();
+        // The installed bootstrap shares its directory with the self-contained
+        // .NET app. Resolve framework metadata before normal probing can pick a
+        // .NET 10 DLL with the same filename from that directory.
+        foreach(string folder in new[]{framework,Path.Combine(framework,"Facades"),Path.Combine(framework,"WPF")})
         {
-            string name = new AssemblyName(args.Name).Name + ".dll";
-            string framework = System.Runtime.InteropServices.RuntimeEnvironment.GetRuntimeDirectory();
-            foreach (string folder in new[] { dependencyDirectory, framework, Path.Combine(framework, "Facades"), Path.Combine(framework, "WPF") })
-            {
-                string file = Path.Combine(folder, name); if (File.Exists(file)) return Assembly.ReflectionOnlyLoadFrom(file);
-            }
+            string file=Path.Combine(folder,name);
+            if(File.Exists(file))return Assembly.ReflectionOnlyLoadFrom(file);
+        }
+        try { return Assembly.ReflectionOnlyLoad(args.Name); }
+        catch(Exception error)
+        {
+            if(!(error is FileNotFoundException) && !(error is FileLoadException) && !(error is BadImageFormatException))throw;
+            string file=Path.Combine(dependencyDirectory,name);
+            if(File.Exists(file))return Assembly.ReflectionOnlyLoadFrom(file);
             throw;
         }
     }
+
     internal static string Hash(string path)
     {
         using (var sha = SHA256.Create()) using (var stream = File.OpenRead(path)) return BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "");

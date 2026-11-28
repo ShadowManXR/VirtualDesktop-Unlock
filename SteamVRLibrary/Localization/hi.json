@@ -244,5 +244,8 @@
   "Additional sharpening": "अतिरिक्त शार्पनिंग",
   "Sharpening strength": "शार्पनिंग की तीव्रता",
   "Show Venture games in Oculus Games (restart Streamer)": "Oculus Games में Venture गेम दिखाएँ (Streamer को फिर से शुरू करें)",
-  "Could not save Venture setting": "Venture सेटिंग सहेजी नहीं जा सकी"
+  "Could not save Venture setting": "Venture सेटिंग सहेजी नहीं जा सकी",
+  "Override monitor bitrate": "मॉनिटर बिटरेट बदलें",
+  "Monitor stream (total)": "मॉनिटर स्ट्रीम (कुल)",
+  "Total bitrate shared across all streamed monitors.": "कुल बिटरेट सभी स्ट्रीम किए जा रहे मॉनिटर में साझा होती है।"
 }

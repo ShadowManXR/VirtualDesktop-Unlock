@@ -244,5 +244,8 @@
   "Additional sharpening": "추가 선명화",
   "Sharpening strength": "선명화 강도",
   "Show Venture games in Oculus Games (restart Streamer)": "Oculus Games에 Venture 게임 표시 (Streamer 재시작 필요)",
-  "Could not save Venture setting": "Venture 설정을 저장하지 못했습니다"
+  "Could not save Venture setting": "Venture 설정을 저장하지 못했습니다",
+  "Override monitor bitrate": "모니터 비트레이트 재정의",
+  "Monitor stream (total)": "모니터 스트림(전체)",
+  "Total bitrate shared across all streamed monitors.": "전체 비트레이트는 스트리밍 중인 모든 모니터에 분배됩니다."
 }

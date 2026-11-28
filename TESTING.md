@@ -92,3 +92,18 @@ Installer completion/removal tests verify the default shortcut/launch selections
 
 
 Progress tests confirm that installation work runs off the UI thread while Windows Forms timers continue ticking, worker failures close the progress window and propagate, and unknown-duration stages use an animated indicator. The progress window is also rendered for layout inspection.
+
+
+## Monitor bitrate override — 2026-11-28
+
+The UI checks cover disabled defaults, independent headset/connection selections, configuration persistence and legacy files retaining stock behavior. Labels are translated in all ten catalogs; the rendered Bitrate profiles window was inspected.
+
+Forty isolated bitrate checks passed on both signed Streamer 1.34.25 layouts. Desktop-specific checks cover the actual ceiling redirect, slider interpolation, network limiting, two monitors sharing a total 240 Mbps target, desktop-setting change notifications, global disable/restore and disabling only the monitor override while retaining VR limits. Objects, encoder wrappers and settings used by these checks are private test fixtures. No live Streamer or headset settings were changed, and no GPU/headset decoding claim is made.
+
+Helper revision 0.3.8.0 requires the new installer-generated compatibility mapping (80 symbols); the application detects the older helper as requiring an update. Legacy 1.34.23 reports monitor overrides as unsupported while preserving its existing integration behavior.
+
+
+Version 0.3.8-alpha updates the app, installer, Windows uninstall registration and helper identities together. Monitor controls default to 200 Mbps for unset Wi-Fi/Ethernet profiles; existing explicit monitor limits remain unchanged, and the override remains opt-in. These cases are covered by the profile UI persistence tests.
+
+
+Integration update binding regression: launching the analyzer beside the self-contained app reproduced the System.Net.Http 4.2.0.0 binding failure. The resolver now prefers Windows .NET Framework locations; a build regression probe runs beside the published .NET runtime and asserts that HTTP metadata is loaded from the framework directory. The temporary probe is removed before packaging. Read-only analysis must still resolve all 80 symbols for both Streamer layouts. Bootstrap exceptions are logged before the maintenance script starts.

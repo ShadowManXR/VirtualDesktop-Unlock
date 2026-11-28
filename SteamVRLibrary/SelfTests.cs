@@ -334,20 +334,29 @@ internal static class SelfTests
                 var values = fields.OfType<NumericUpDown>().ToDictionary(x => x.AccessibleName!);
                 Check((int)headset.SelectedValue! == 1000 && values["H.264 / H.264+"].Value == 800 && values["H.265 / HEVC 10-bit"].Value == 222 && values["AV1 / AV1 10-bit"].Value == 222,
                     "Profiles window loads the Quest 3 defaults of 800, 222 and 222 Mbps");
+                var monitorOverride=fields.OfType<CheckBox>().Single(x=>x.AccessibleName=="Override monitor bitrate");
+                Check(!monitorOverride.Checked && !values["Monitor stream (total)"].Enabled && values["Monitor stream (total)"].Value==200,"Monitor bitrate defaults to 200 Mbps while its override stays opt-in");
+                monitorOverride.Checked=true;values["Monitor stream (total)"].Value=240;
                 values["AV1 / AV1 10-bit"].Value = 260;
                 headset.SelectedValue = 1001;
-                fields.OfType<CheckBox>().Single().Checked = true;
+                fields.OfType<CheckBox>().Single(x=>x.AccessibleName=="Custom headset limits").Checked = true;
+                Check(!monitorOverride.Checked,"Monitor overrides are independent between headsets");
                 values["H.264 / H.264+"].Value = 800; values["H.265 / HEVC 10-bit"].Value = 275; values["AV1 / AV1 10-bit"].Value = 240;
                 connection.SelectedIndex = (int)BitrateConnection.Ethernet;
                 headset.SelectedValue = BitrateConfiguration.Quest3;
+                Check(!monitorOverride.Checked && values["Monitor stream (total)"].Value==200,"Ethernet monitor override defaults independently to 200 Mbps");
+                monitorOverride.Checked=true;values["Monitor stream (total)"].Value=360;
                 Check(values["AV1 / AV1 10-bit"].Value == 222, "Ethernet starts with its own Quest 3 defaults");
                 values["AV1 / AV1 10-bit"].Value = 310;
                 connection.SelectedIndex = (int)BitrateConnection.WiFi;
+                Check(monitorOverride.Checked && values["Monitor stream (total)"].Value==240,"Switching connection profiles retains each monitor bitrate override");
                 Check(values["AV1 / AV1 10-bit"].Value == 260, "Switching back restores the edited Wi-Fi values");
                 connection.SelectedIndex = (int)BitrateConnection.Ethernet;
                 using (var image = new Bitmap(profiles.Width, profiles.Height)) { profiles.DrawToBitmap(image, new Rectangle(Point.Empty, profiles.Size)); image.Save(Path.Combine(root, "bitrate-profiles-ui.png")); }
                 fields.OfType<Button>().Single(x => x.AccessibleName == "Save bitrate profiles").PerformClick();
                 var saved = VirtualDesktop.Unlock.BitrateConfiguration.Read(bitratePreferences.Path);
+                Check(saved.WiFiProfiles[1000].DesktopMbps==240 && saved.EthernetProfiles[1000].DesktopMbps==360 && saved.WiFiProfiles[1001].DesktopMbps==0,"Monitor bitrate overrides persist per headset and connection");
+                Check(migrated.WiFiProfiles[1000].DesktopMbps==0 && migrated.DesktopLimit(1000,120000000)==120000000,"Older configuration files keep the stock monitor limit");
                 Check(saved.Connection == BitrateConnection.Ethernet && saved.EthernetProfiles[1000].Av1Mbps == 310 &&
                     saved.WiFiProfiles[1000].Av1Mbps == 260 && saved.WiFiProfiles[1001].Av1Mbps == 240 &&
                     saved.WiFiProfiles[1001].HevcMbps == 275 && !saved.EthernetProfiles.ContainsKey(1001) && !saved.Enabled,

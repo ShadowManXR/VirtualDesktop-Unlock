@@ -2,7 +2,7 @@
 param([string]$StreamerPath,[switch]$SkipTests)
 $ErrorActionPreference='Stop'
 $root=$PSScriptRoot
-$version='0.3.7-alpha'
+$version='0.3.8-alpha'
 $env:DOTNET_CLI_HOME=Join-Path $root '.dotnet-build'
 $env:DOTNET_CLI_TELEMETRY_OPTOUT='1'
 $env:DOTNET_GENERATE_ASPNET_CERTIFICATE='false'
@@ -64,6 +64,12 @@ if($StreamerPath -and [Diagnostics.FileVersionInfo]::GetVersionInfo($StreamerPat
     & (Join-Path $work 'CompatibilityTool.exe') analyze ([IO.Path]::GetFullPath($StreamerPath)) (Join-Path $root 'compatibility\StreamerSignatures.xml') (Join-Path $tests 'compatibility.json')
     if($LASTEXITCODE -ne 0){throw 'Streamer compatibility analysis failed.'}
     $env:VD_COMPATIBILITY_PROFILE=Join-Path $tests 'compatibility.json.xml'
+    $coLocatedProbe=Join-Path $publish 'VDUnlock.CompatibilityProbe.exe'
+    Copy-Item -LiteralPath (Join-Path $work 'CompatibilityTool.exe') -Destination $coLocatedProbe
+    try{
+        & $coLocatedProbe analyze ([IO.Path]::GetFullPath($StreamerPath)) (Join-Path $root 'compatibility\StreamerSignatures.xml') (Join-Path $tests 'co-located-compatibility.json') --require-framework-http
+        if($LASTEXITCODE -ne 0){throw 'Compatibility analysis beside the bundled runtime failed.'}
+    }finally{Remove-Item -LiteralPath $coLocatedProbe -ErrorAction Stop}
 }
 if(!$SkipTests){
     if($StreamerPath -and [Diagnostics.FileVersionInfo]::GetVersionInfo($StreamerPath).FileVersion -ne '1.34.23.0'){

@@ -244,5 +244,8 @@
   "Additional sharpening": "زيادة الحدة الإضافية",
   "Sharpening strength": "مستوى الحدة",
   "Show Venture games in Oculus Games (restart Streamer)": "عرض ألعاب Venture في Oculus Games (أعد تشغيل Streamer)",
-  "Could not save Venture setting": "تعذر حفظ إعداد Venture"
+  "Could not save Venture setting": "تعذر حفظ إعداد Venture",
+  "Override monitor bitrate": "تخصيص معدل بت شاشات العرض",
+  "Monitor stream (total)": "بث شاشات العرض (الإجمالي)",
+  "Total bitrate shared across all streamed monitors.": "معدل البت الإجمالي مشترك بين جميع الشاشات التي يتم بثها."
 }

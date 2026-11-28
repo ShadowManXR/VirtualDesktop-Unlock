@@ -27,7 +27,7 @@ internal static class InstallerTests
                 Check(rejected && !File.Exists(Path.Combine(root,"escaped.txt")),"Archive traversal is rejected before writing outside staging");
             }
             var values=StreamerSetup.RegistrationValues(installed);
-            Check((string)values["DisplayName"]=="Virtual Desktop Unlock" && (string)values["DisplayVersion"]=="0.3.7-alpha" && (string)values["UninstallString"]=="\""+Path.Combine(installed,"Virtual Desktop Unlock Installer.exe")+"\" --remove-app", "Installed-app registration exposes the correct name, version and quoted uninstall command");
+            Check((string)values["DisplayName"]=="Virtual Desktop Unlock" && (string)values["DisplayVersion"]=="0.3.8-alpha" && (string)values["UninstallString"]=="\""+Path.Combine(installed,"Virtual Desktop Unlock Installer.exe")+"\" --remove-app", "Installed-app registration exposes the correct name, version and quoted uninstall command");
             using(var form=StreamerSetup.CreateCompletionForm(installed))
             {
                 Check(((System.Windows.Forms.CheckBox)form.Controls["desktopShortcut"]).Checked && ((System.Windows.Forms.CheckBox)form.Controls["launchApplication"]).Checked,"Completion defaults select desktop shortcut and application launch");
@@ -35,7 +35,7 @@ internal static class InstallerTests
                 form.Show();System.Windows.Forms.Application.DoEvents();
                 using(var bitmap=new System.Drawing.Bitmap(form.Width,form.Height)){form.DrawToBitmap(bitmap,new System.Drawing.Rectangle(0,0,form.Width,form.Height));bitmap.Save(Path.Combine(root,"completion.png"));}
             }
-            File.WriteAllText(Path.Combine(installed,"installed.txt"),"0.3.7-alpha");File.WriteAllText(Path.Combine(installed,"Virtual Desktop Unlock Installer.exe"),"installer");
+            File.WriteAllText(Path.Combine(installed,"installed.txt"),"0.3.8-alpha");File.WriteAllText(Path.Combine(installed,"Virtual Desktop Unlock Installer.exe"),"installer");
             StreamerSetup.WriteInstalledFiles(installed,new[]{"app.dll","runtime\\core.dll"});
             StreamerSetup.RemoveInstalledFiles(installed);
             Check(!File.Exists(Path.Combine(installed,"app.dll")) && !Directory.Exists(Path.Combine(installed,"runtime")) && File.ReadAllText(Path.Combine(installed,"Data","library.json"))=="saved selections","Uninstall deletes managed app/runtime files and preserves user data");
