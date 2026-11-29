@@ -20,12 +20,6 @@ An unofficial program for extending Virtual Desktop Streaming. Modifications are
 | Remap Buttons | Key binding modifications for SteamVR and OpenXR games at the streamer level. |
 | Monitoring | View FPS, measured video payload bitrate, battery, and latency graphs with hover readings and averages. Samples are collected every second only while Monitoring is open, with a rolling two-hour history and four time ranges.|
 
-Use **Add VR program** below the Steam games list to choose an executable, set its display name, and optionally choose cover art. Custom programs appear in dark green. Select one and use **Add to VR →** to include it in the headset's **Oculus Games** section, then restart Streamer using the link in the app. This requires the 0.3.2-alpha helper and verified Streamer 1.34.25.0. Venture integration can stay disabled. To delete an entry, move it back to **Steam games**, select it, and click **Delete**.
-
-Custom programs support an optional launch argument string, for example `-openxr --profile "VR mode"`. Enter it in **Add VR program**, or right-click an existing custom entry in either list and choose **Launch arguments…**. Apply library changes using the restart link before launching from VD. Existing entries without arguments launch as before. Launch presets and button remaps are available for Steam games.
-
-In **Bitrate profiles**, select **Override monitor bitrate** to set a **Monitor stream (total)** limit of 10–2000 Mbps for the selected headset and connection profile. The default value is **200 Mbps**; the override stays disabled until selected. Existing saved values are preserved. The total is shared across all streamed monitors; the headset desktop bitrate slider and measured network bandwidth still limit the result. Install the updated Streamer Helper **0.3.9.0** using the installer. Higher actual desktop bitrate and decoder stability still require a live headset check.
-
 ## Download and run
 
 Download **Virtual Desktop Unlock Installer.exe** from [Releases](https://github.com/ShadowManXR/VirtualDesktop-Unlock/releases). Disconnect the headset, run the installer, and approve Windows administrator access.
