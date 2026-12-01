@@ -19,7 +19,7 @@ An unofficial program for extending Virtual Desktop Streaming through Windows co
 | Unlimited bitrate | Allows you to set your own bitrate limit for Wi-Fi or USB connections, though there is no guarantee that the stream will work correctly. This is an experimental feature. |
 | Remap Buttons | Key binding modifications for SteamVR and OpenXR games at the streamer level. |
 | Monitoring | View FPS, measured video payload bitrate, battery, and latency graphs with hover readings and averages. Samples are collected every second while Monitoring is open or a Monitoring overlay is enabled, with a rolling two-hour history and four time ranges. |
-| Overlays (experimental) | Display a monitor, window, or Monitoring panel inside x64 OpenXR games using Direct3D 11/12. Anchor it to the headset, either controller, or the play-area floor center, with independent position/rotation offsets and panel widths. Choose a capture rate of 1–30 FPS (default 1) and optionally show the panel only within the selected angle (15° by default) of headset viewing direction. Disabled by default; first activation/update needs administrator approval, and enabling requires a game restart. Keep VD Unlock running. The installed layer stays passive when disabled. Window capture uses Windows Graphics Capture; minimized or protected windows are unavailable. Panels are view-only. |
+| Overlays (experimental) | Display a monitor, window, or Monitoring panel inside x64 OpenXR games using Direct3D 11/12. Anchor it to the headset, either controller, or the play-area floor center, with independent position/rotation offsets and panel widths. Choose a capture rate of 1–30 FPS (default 1) and optionally show the panel only within the selected angle (15° by default) of headset viewing direction.|
 
 ## Download and run
 
@@ -47,6 +47,7 @@ Compatibility analysis is saved to `%ProgramData%\Virtual Desktop Unlock\compati
 | Configuring foveated streaming | The ability to adjust the sharpness percentage for a given area, as well as the boundaries of the central zone and the curve that determines the reduction in sampling density. |
 | Fix Dongle Wi-Fi | Add the ability to connect to a PC via a USB or PCIe Wi-Fi adapter. |
 | Custom VR environments | Upload your own VR environments |
+| Fix Screenshot Issue | Removing edge blur and black bars at low tangent FOV |
 
 ## Screenshots
 
