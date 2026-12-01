@@ -49,15 +49,13 @@ Compatibility analysis is saved to `%ProgramData%\Virtual Desktop Unlock\compati
 
 ## Screenshots
 
-These desktop screenshots were captured in v0.3.4.
-
 **Game library**
 
 ![Main window showing the Steam games and VD cache games lists](screenshots/0.3.4/Screenshot%202026-11-24%20214541.png)
 
 **Bitrate profiles**
 
-![Quest 3 Wi-Fi bitrate profile with limits for H.264, H.265, and AV1](screenshots/0.3.4/Screenshot%202026-11-24%20214604.png)
+![Quest 3 Wi-Fi bitrate profile with limits for H.264, H.265, and AV1](screenshots/0.3.9/Screenshot%202026-11-28%20175642.png)
 
 **Launch preset**
 
