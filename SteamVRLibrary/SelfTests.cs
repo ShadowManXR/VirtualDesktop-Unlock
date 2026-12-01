@@ -152,7 +152,8 @@ internal static class SelfTests
 
             var uiPath = Path.Combine(root, "UI", "library.json");
             var streamer = new TestStreamerControl();
-            using (var form = new LibraryForm(true, uiPath, streamer))
+            var uiBitrates = new BitratePreferences(Path.Combine(Path.GetDirectoryName(uiPath)!, "BitrateOverrides.xml"));
+            using (var form = new LibraryForm(true, uiPath, streamer, bitrateSettings: uiBitrates))
             {
                 form.LoadPreview(scan);
                 form.ShowInTaskbar = false; form.StartPosition = FormStartPosition.Manual;
@@ -178,12 +179,27 @@ internal static class SelfTests
                 Check(form.CurrentIconState == ConnectionIcon.Stopped && !ReferenceEquals(readyIcon, form.Icon), "Stopping Streamer switches the window and tray icon state to red");
                 streamer.IsRunning = true; form.UpdateConnectionStatus();
                 Check(form.CurrentIconState == ConnectionIcon.Ready && ReferenceEquals(readyIcon, form.Icon), "Restarting Streamer restores the ready icon");
-                var bitrateButton = controls.OfType<Button>().Single(x => x.AccessibleName == "Toggle bitrate limits");
+                Check(!controls.OfType<Button>().Any(x => x.AccessibleName == "Toggle bitrate limits"), "Main page no longer contains the separate bitrate-limit toggle");
+                var profileButton = controls.OfType<Button>().Single(x => x.Text == Localizer.T("Bitrate profiles…"));
                 var bitratePath = Path.Combine(Path.GetDirectoryName(uiPath)!, "BitrateOverrides.xml");
-                bitrateButton.PerformClick();
-                Check(VirtualDesktop.Unlock.BitrateConfiguration.Read(bitratePath).Enabled && bitrateButton.Text == "Restore bitrate limits", "Main bitrate button persists enable and offers stock restoration");
-                bitrateButton.PerformClick();
-                Check(!VirtualDesktop.Unlock.BitrateConfiguration.Read(bitratePath).Enabled && bitrateButton.Text == "Remove bitrate limits", "Main bitrate button restores stock limits persistently");
+                using (var profiles = new BitrateProfilesForm(uiBitrates))
+                {
+                    profiles.StartPosition = FormStartPosition.Manual; profiles.Location = new Point(-20000, -20000); profiles.Show();
+                    var toggle = Descendants(profiles).OfType<Button>().Single(x => x.AccessibleName == "Toggle bitrate limits");
+                    toggle.PerformClick();
+                    Check(BitrateConfiguration.Read(bitratePath).Enabled && toggle.Text == "Restore bitrate limits" && profileButton.BackColor == Color.FromArgb(108, 218, 188),
+                        "Profiles window enables bitrate overrides and turns the main profile button green");
+                    toggle.PerformClick();
+                    Check(!BitrateConfiguration.Read(bitratePath).Enabled && toggle.Text == "Remove bitrate limits" && profileButton.BackColor == Color.FromArgb(23, 32, 47),
+                        "Profiles window restores limits and the main button's standard color");
+                    profiles.Close();
+                }
+                var monitoringButton = controls.OfType<Button>().Single(x => x.Text == Localizer.T("Monitoring"));
+                monitoringButton.PerformClick();
+                var monitoringForm = Application.OpenForms.OfType<MonitoringForm>().Single();
+                Check(monitoringButton.BackColor == Color.FromArgb(108, 218, 188), "Opening Monitoring turns its main button green");
+                monitoringForm.Close();
+                Check(monitoringButton.BackColor == Color.FromArgb(23, 32, 47), "Closing Monitoring restores its main button's standard color");
                 var restart = controls.OfType<LinkLabel>().Single(x => x.AccessibleName == "Restart Streamer");
                 var install = controls.OfType<LinkLabel>().Single(x => x.AccessibleName == "Install Virtual Desktop integration");
                 streamer.IntegrationInstalled = false;
@@ -436,6 +452,8 @@ internal static class SelfTests
             LaunchPresetTests.Run(root, Check);
             CustomGameTests.Run(root, Check);
             MonitoringTests.Run(root, Check);
+            OverlayTests.Run(root, Check);
+            WindowCaptureSessionTests.Run(Check);
             LocalizationTests.Run(root, Check);
             File.WriteAllLines(Path.Combine(root, "results.txt"), checks);
             File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "self-test-result.txt"), string.Join(Environment.NewLine, checks));

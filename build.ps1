@@ -2,7 +2,7 @@
 param([string]$StreamerPath,[switch]$SkipTests)
 $ErrorActionPreference='Stop'
 $root=$PSScriptRoot
-$version='0.3.9-alpha'
+$version='0.4.0-alpha'
 $env:DOTNET_CLI_HOME=Join-Path $root '.dotnet-build'
 $env:DOTNET_CLI_TELEMETRY_OPTOUT='1'
 $env:DOTNET_GENERATE_ASPNET_CERTIFICATE='false'
@@ -13,6 +13,7 @@ $tests=Join-Path $work 'runtime-tests'
 $stage=Join-Path $work ('VirtualDesktopUnlock-v'+$version+'-win-x64')
 $dist=Join-Path $root 'artifacts\dist'
 foreach($path in @($publish,$hook,$tests,$stage,$dist)){New-Item -ItemType Directory -Path $path -Force | Out-Null}
+& (Join-Path $root 'scripts\BuildOverlays.ps1') -Destination (Join-Path $stage 'openxr-layer') -Test:(-not $SkipTests)
 & dotnet publish (Join-Path $root 'SteamVRLibrary\SteamVRLibrary.csproj') -c Release -o $publish ("-p:Version=$version") ('-p:OutputPath='+(Join-Path $work 'app-build')) --self-contained true -r win-x64 --source https://api.nuget.org/v3/index.json
 if($LASTEXITCODE -ne 0){throw 'Companion app build failed.'}
 $compiler=Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'

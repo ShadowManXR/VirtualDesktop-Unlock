@@ -251,5 +251,6 @@
   "Launch arguments (optional)": "وسائط التشغيل (اختياري)",
   "Launch arguments…": "وسائط التشغيل…",
   "Could not save launch arguments": "تعذر حفظ وسائط التشغيل",
-  "Save": "حفظ"
+  "Save": "حفظ",
+  "Overlays": "التراكبات"
 }

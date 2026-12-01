@@ -251,5 +251,6 @@
   "Launch arguments (optional)": "Аргументы запуска (необязательно)",
   "Launch arguments…": "Аргументы запуска…",
   "Could not save launch arguments": "Не удалось сохранить аргументы запуска",
-  "Save": "Сохранить"
+  "Save": "Сохранить",
+  "Overlays": "Оверлеи"
 }

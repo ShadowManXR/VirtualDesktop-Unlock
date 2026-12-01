@@ -251,5 +251,6 @@
   "Launch arguments (optional)": "실행 인수(선택 사항)",
   "Launch arguments…": "실행 인수…",
   "Could not save launch arguments": "실행 인수를 저장하지 못했습니다",
-  "Save": "저장"
+  "Save": "저장",
+  "Overlays": "오버레이"
 }

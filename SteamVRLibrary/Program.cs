@@ -74,9 +74,10 @@ public sealed class LibraryForm : Form
     private readonly bool preview;
     private readonly TraySettings traySettings;
     private readonly BitratePreferences bitratePreferences;
-    private readonly Button bitrate = MakeButton("Remove bitrate limits", primary: true);
     private readonly Button bitrateProfiles = MakeButton("Bitrate profiles…");
     private readonly Button monitoringButton = MakeButton("Monitoring");
+    private readonly Button overlaysButton = MakeButton("Overlays");
+    private OverlayHost? overlayHost;
     private readonly MonitoringHistory monitoringHistory = new();
     private MonitoringForm? monitoringWindow;
     private readonly Button launchPresets = MakeButton("Launch Preset");
@@ -122,7 +123,7 @@ public sealed class LibraryForm : Form
     private bool ready;
     private bool busy;
 
-    public LibraryForm(bool preview = false, string? libraryPath = null, IStreamerControl? streamerControl = null, TraySettings? traySettings = null)
+    public LibraryForm(bool preview = false, string? libraryPath = null, IStreamerControl? streamerControl = null, TraySettings? traySettings = null, BitratePreferences? bitrateSettings = null)
     {
         this.preview = preview;
         this.streamerControl = streamerControl ?? new StreamerControl();
@@ -137,9 +138,10 @@ public sealed class LibraryForm : Form
             ? Path.Combine(Path.GetDirectoryName(store.Path)!, "LaunchPresets.xml") : VirtualDesktop.Unlock.LaunchPresetConfiguration.DefaultPath);
         this.traySettings = traySettings ?? new TraySettings(preview || libraryPath != null
             ? Path.Combine(Path.GetDirectoryName(store.Path)!, "Settings.json") : TraySettings.DefaultPath);
-        bitratePreferences = new BitratePreferences(preview || libraryPath != null
+        bitratePreferences = bitrateSettings ?? new BitratePreferences(preview || libraryPath != null
             ? Path.Combine(Path.GetDirectoryName(store.Path)!, "BitrateOverrides.xml") : VirtualDesktop.Unlock.BitrateConfiguration.DefaultPath);
         bitratePreferences.Changed += BitrateChanged;
+        monitoringHistory.CollectionChanged += FeatureStateChanged;
         Localizer.Changed += LanguageChanged;
         sharedOverrides = new SharedOverrides(preview || libraryPath != null
             ? Path.Combine(Path.GetDirectoryName(store.Path)!, "GameOverrides.xml") : SharedOverrides.DefaultPath);
@@ -219,12 +221,22 @@ public sealed class LibraryForm : Form
         settings.Click += (_, _) => OpenSettings();
         heading.Controls.Add(settings, 1, 0);
         titleRow.Controls.Add(heading, 0, 0);
-        bitrate.Dock = bitrateProfiles.Dock = monitoringButton.Dock = DockStyle.Fill;
-        foreach(var button in new[]{bitrate,bitrateProfiles,monitoringButton}) { button.AutoSize = true; button.AutoSizeMode = AutoSizeMode.GrowAndShrink; button.Padding = new Padding(8,0,8,0); }
-        bitrate.Margin = bitrateProfiles.Margin = monitoringButton.Margin = new Padding(8, 3, 0, 8);
-        titleRow.Controls.Add(bitrate, 1, 0);
+        bitrateProfiles.Dock = monitoringButton.Dock = overlaysButton.Dock = DockStyle.Fill;
+        foreach(var button in new[]{bitrateProfiles,monitoringButton,overlaysButton}) { button.AutoSize = true; button.AutoSizeMode = AutoSizeMode.GrowAndShrink; button.Padding = new Padding(8,0,8,0); }
+        bitrateProfiles.Margin = monitoringButton.Margin = overlaysButton.Margin = new Padding(8, 3, 0, 8);
+        titleRow.Controls.Add(overlaysButton, 1, 0);
         titleRow.Controls.Add(bitrateProfiles, 2, 0);
         titleRow.Controls.Add(monitoringButton, 3, 0);
+        overlaysButton.Click += (_, _) =>
+        {
+            if (preview) return;
+            try
+            {
+                using var dialog = new OverlaysForm(EnsureOverlayHost()) { Icon = Icon };
+                dialog.ShowDialog(this);
+            }
+            catch (Exception e) { AppLog.Current.Error("Could not open overlays", e); LocalizedMessageBox.Show(this, e, "Overlays", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+        };
         monitoringButton.Click += (_, _) => OpenMonitoring();
         root.Controls.Add(titleRow, 0, 0);
         root.Controls.Add(TextLabel("Choose the games you want to play in VR.", Muted, 11), 0, 1);
@@ -345,14 +357,8 @@ public sealed class LibraryForm : Form
             }
             catch (Exception e) { LocalizedMessageBox.Show(this, e, "Could not open launch presets", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         };
-        bitrate.AccessibleName = "Toggle bitrate limits";
-        bitrate.Click += (_, _) =>
-        {
-            try { bitratePreferences.Toggle(); }
-            catch (Exception e) { LocalizedMessageBox.Show(this, e, "Could not change bitrate limits", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
-        };
         bitrateProfiles.Click += (_, _) => { using var dialog = new BitrateProfilesForm(bitratePreferences); dialog.Icon = Icon; dialog.ShowDialog(this); };
-        Localizer.SetToolTip(tip, bitrate, "Configure codec bitrate ceilings. Requires a compatible helper; headset behavior still needs testing.");
+        Localizer.SetToolTip(tip, bitrateProfiles, "Configure codec bitrate ceilings. Requires a compatible helper; headset behavior still needs testing.");
         var actionRow = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, Margin = Padding.Empty };
         actionRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         actionRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
@@ -539,7 +545,7 @@ public sealed class LibraryForm : Form
         UpdateRestartNotice();
         restart.Enabled = ready && !busy;
         installIntegration.Enabled = !busy;
-        bitrate.Enabled = bitrateProfiles.Enabled = !busy;
+        bitrateProfiles.Enabled = !busy;
         launchPresets.Enabled = remapButtons.Enabled = ready && !busy && vr.SelectedItems.Count == 1 && !((Game)vr.SelectedItems[0].Tag!).IsCustom;
         addProgram.Enabled = ready && !busy;
         deleteProgram.Visible = steam.SelectedItems.Count > 0 && steam.SelectedItems.Cast<ListViewItem>().All(item => ((Game)item.Tag!).IsCustom);
@@ -680,9 +686,7 @@ public sealed class LibraryForm : Form
             ? "Virtual Desktop integration needs an update. Click to update."
             : "Virtual Desktop integration is not installed. Click to install.");
         installIntegration.Visible = !installed || updateRequired;
-        string previousBitrateText=bitrate.Text;
-        Localizer.SetText(bitrate,bitratePreferences.Configuration.Enabled ? "Restore bitrate limits" : "Remove bitrate limits");
-        if(previousBitrateText!=bitrate.Text)AdjustLocalizedLayout();
+        UpdateFeatureButtons();
         bitrateStatus.Text = bitratePreferences.StatusText;
         if (!busy)
         {
@@ -804,11 +808,53 @@ public sealed class LibraryForm : Form
     private void OpenMonitoring()
     {
         if (monitoringWindow == null || monitoringWindow.IsDisposed)
+        {
             monitoringWindow = new MonitoringForm(monitoringHistory, collect: !preview) { Icon = Icon };
+            var opened = monitoringWindow;
+            opened.FormClosed += (_, _) =>
+            {
+                if (ReferenceEquals(monitoringWindow, opened)) monitoringWindow = null;
+                UpdateFeatureButtons();
+            };
+        }
         // Keep Monitoring independent so it can open while the main window is hidden in the tray.
         monitoringWindow.Show();
         monitoringWindow.WindowState = FormWindowState.Normal;
         monitoringWindow.Activate();
+        UpdateFeatureButtons();
+    }
+
+    private OverlayHost EnsureOverlayHost()
+    {
+        if (overlayHost == null)
+        {
+            overlayHost = new OverlayHost(monitoringHistory);
+            overlayHost.Changed += FeatureStateChanged;
+            UpdateFeatureButtons();
+        }
+        return overlayHost;
+    }
+
+    private void FeatureStateChanged(object? sender, EventArgs e)
+    {
+        if (IsDisposed || Disposing) return;
+        if (InvokeRequired) { BeginInvoke(new Action(UpdateFeatureButtons)); return; }
+        UpdateFeatureButtons();
+    }
+
+    private void UpdateFeatureButtons()
+    {
+        if (IsDisposed || Disposing) return;
+        void State(Button button, bool active)
+        {
+            button.BackColor = active ? Accent : Card;
+            button.ForeColor = active ? Background : Color.White;
+            button.FlatAppearance.MouseOverBackColor = active ? Color.FromArgb(140, 236, 209) : Color.FromArgb(40, 54, 76);
+            button.Invalidate();
+        }
+        State(overlaysButton, overlayHost?.Settings.Enabled == true);
+        State(bitrateProfiles, bitratePreferences.Configuration.Enabled);
+        State(monitoringButton, monitoringHistory.IsCollecting || monitoringWindow is { IsDisposed: false, Visible: true });
     }
 
     private void OpenSettings()
@@ -851,7 +897,7 @@ public sealed class LibraryForm : Form
         int statusWidth=Math.Max(105,Math.Max(TextRenderer.MeasureText(Localizer.T("Installed"),steam.Font).Width,TextRenderer.MeasureText(Localizer.T("Not installed"),steam.Font).Width)+18);
         foreach(var list in new[]{steam,vr}) { list.Columns[1].Width=statusWidth;list.Columns[0].Width=Math.Max(180,list.ClientSize.Width-statusWidth); }
         int actionWidth = addProgram.Width + deleteProgram.Width + remapButtons.Width + details.Width + launchPresets.Width + 120;
-        MinimumSize=new Size(Math.Max(actionWidth,Math.Max(990,bitrate.PreferredSize.Width+bitrateProfiles.PreferredSize.Width+monitoringButton.PreferredSize.Width+540)),664);
+        MinimumSize=new Size(Math.Max(actionWidth,Math.Max(990,bitrateProfiles.PreferredSize.Width+monitoringButton.PreferredSize.Width+overlaysButton.PreferredSize.Width+540)),664);
         int BtnH(Button b) => Math.Max(34, TextRenderer.MeasureText("Ag", b.Font).Height + 18);
         addProgram.Height = deleteProgram.Height = details.Height = launchPresets.Height = remapButtons.Height =
             new[] { addProgram, deleteProgram, remapButtons, details, launchPresets }.Max(BtnH);
@@ -868,6 +914,11 @@ public sealed class LibraryForm : Form
     protected override void OnShown(EventArgs e)
     {
         base.OnShown(e);
+        if (!preview && overlayHost == null)
+        {
+            try { EnsureOverlayHost(); }
+            catch (Exception error) { AppLog.Current.Error("Could not initialize overlays", error); }
+        }
         AdjustLocalizedLayout();
         FitToScreen();
     }
@@ -907,8 +958,10 @@ public sealed class LibraryForm : Form
         {
             traySettings.Changed -= TraySettingChanged;
             bitratePreferences.Changed -= BitrateChanged;
+            monitoringHistory.CollectionChanged -= FeatureStateChanged;
             Localizer.Changed -= LanguageChanged;
             monitoringWindow?.Dispose();
+            if (overlayHost != null) { overlayHost.Changed -= FeatureStateChanged; overlayHost.Dispose(); }
             trayIcon.Visible = false;
             trayIcon.Dispose(); trayMenu.Dispose(); restartTimer.Dispose(); tip.Dispose();
             statusIcons.Dispose();

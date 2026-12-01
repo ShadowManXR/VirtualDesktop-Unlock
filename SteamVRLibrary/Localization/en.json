@@ -251,5 +251,6 @@
   "Launch arguments (optional)": "Launch arguments (optional)",
   "Launch arguments…": "Launch arguments…",
   "Could not save launch arguments": "Could not save launch arguments",
-  "Save": "Save"
+  "Save": "Save",
+  "Overlays": "Overlays"
 }

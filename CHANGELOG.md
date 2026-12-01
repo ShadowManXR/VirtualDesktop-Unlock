@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.4.0-alpha — 2026-12-01
+
+- Add overlay Fade (opacity), adjustable from 0.00 (transparent) to 1.00 (fully visible, default), with persistent settings and source-alpha composition over the game.
+
+- Replace GDI window capture with Windows Graphics Capture to support accelerated and occluded windows. Recreate capture when switching sources, handle resize/close/minimize explicitly, and report capture errors in the settings status and app log. Keep desktop capture independent of the game layer.
+- Update hand defaults: Left hand roll −120°; both hand panels 0.4 m wide.
+
+- Add a play-area-center overlay anchor using OpenXR STAGE space and save placement separately for each anchor. Default Headset to Z −1 m and width 1 m; Left hand to yaw −90°, roll −120°, width 0.4 m; Right hand to yaw 90°, roll 120°, width 0.4 m. Preserve existing custom placement.
+
+- Move the remove/restore bitrate-limit button into Bitrate profiles. Highlight Overlays, Bitrate profiles and Monitoring in green while their corresponding features are enabled or collecting; restore the standard button color when inactive.
+
+- Add a configurable overlay capture rate (1–30 FPS, default 1 FPS) and optional look-to-show visibility within the selected angle (15° by default) of the panel center, using headset direction. Keep capture cadence independent of tracking, visibility checks and the host heartbeat.
+
+- Add an opt-in Overlays window beside the bitrate controls, with Display, Window and Monitoring sources, headset/left-controller/right-controller anchors, position and rotation offsets, and panel width.
+- Add an experimental x64 OpenXR API layer for Direct3D 11 and 12. Capture runs locally at the selected rate while VD Unlock is running; placement follows OpenXR tracking at the game's frame rate. Install the layer in the architecture-specific 64-bit machine registry and a protected application directory on first activation, with administrator approval. The layer stays passive when the feature is disabled or VD Unlock is closed.
+- Share the one-second telemetry collector between the Monitoring window and an active Monitoring overlay. Collection stops when neither needs it.
+- Package the native layer in the unified installer and remove its machine and legacy per-user registrations during app removal. Add bounded renderer diagnostics to overlay-layer.log.
+- Fix the initial overlay registration blocking 32-bit OpenXR startup, negotiate compatible OpenXR 1.0/1.1 API versions, and log negotiation, instance creation, dispatch failures, and session creation. Migrate the old shared per-user registration automatically.
+
+
 ## 0.3.9-alpha — 2026-11-28
 
 - Add an optional launch argument string when adding a third-party VR executable, with a context-menu editor for existing entries in either game list.

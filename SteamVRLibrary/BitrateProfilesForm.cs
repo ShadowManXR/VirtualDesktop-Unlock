@@ -13,7 +13,7 @@ public sealed class BitrateProfilesForm : Form
         ClientSize = new Size(720, 560); FormBorderStyle = FormBorderStyle.FixedDialog; AutoScroll = true;
         MaximizeBox = MinimizeBox = false; ShowInTaskbar = false; StartPosition = FormStartPosition.CenterParent; AutoScaleMode = AutoScaleMode.Dpi;
         var config = preferences.Configuration.Copy();
-        root = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Padding = new Padding(24), ColumnCount = 2, RowCount = 14 };
+        root = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Padding = new Padding(24), ColumnCount = 2, RowCount = 15 };
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 58)); root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 42));
         for (int i = 0; i < root.RowCount; i++) root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         Controls.Add(root);
@@ -86,13 +86,30 @@ public sealed class BitrateProfilesForm : Form
         headsets.BindingContext = new BindingContext();
         headsets.SelectedValue = BitrateConfiguration.Quest3; LoadHeadset();
         var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, Dock = DockStyle.Top, AutoSize = true };
+        var limits = new Button { Dock = DockStyle.Top, AutoSize = true, FlatStyle = FlatStyle.Flat, AccessibleName = "Toggle bitrate limits" };
+        void RefreshLimits(object? sender, EventArgs e)
+        {
+            config.Enabled = preferences.Configuration.Enabled;
+            Localizer.SetText(limits, config.Enabled ? "Restore bitrate limits" : "Remove bitrate limits");
+            limits.BackColor = config.Enabled ? Color.FromArgb(108, 218, 188) : Color.FromArgb(35, 47, 64);
+            limits.ForeColor = config.Enabled ? BackColor : Color.White;
+        }
+        limits.Click += (_, _) =>
+        {
+            try { preferences.Toggle(); }
+            catch (Exception e) { LocalizedMessageBox.Show(this, e, "Could not change bitrate limits", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+        };
+        preferences.Changed += RefreshLimits;
+        Disposed += (_, _) => preferences.Changed -= RefreshLimits;
+        RefreshLimits(null, EventArgs.Empty);
+        root.Controls.Add(limits, 0, 13); root.SetColumnSpan(limits, 2);
         var save = new Button { Text = "Save profiles", Dock = DockStyle.Top, AutoSize = true, BackColor = Color.FromArgb(108, 218, 188), ForeColor = BackColor, FlatStyle = FlatStyle.Flat, AccessibleName = "Save bitrate profiles" };
         save.Click += (_, _) =>
         {
             try { Commit(); preferences.Save(config); DialogResult = DialogResult.OK; Close(); }
             catch (Exception e) { LocalizedMessageBox.Show(this, e, "Could not save bitrate profiles", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         };
-        root.Controls.Add(cancel, 0, 13); root.Controls.Add(save, 1, 13);
+        root.Controls.Add(cancel, 0, 14); root.Controls.Add(save, 1, 14);
         AcceptButton = save; CancelButton = cancel;
         Localizer.Apply(this);
         baseClient = ClientSize;

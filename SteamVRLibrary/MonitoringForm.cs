@@ -7,7 +7,7 @@ internal sealed class MonitoringForm : Form
 {
     private readonly MonitoringHistory history;
     private readonly bool collect;
-    private MonitoringClient? client;
+    private IDisposable? client;
     private readonly Label status = new() { AutoSize = true, Dock = DockStyle.Top, ForeColor = Color.FromArgb(159, 176, 199) };
     private readonly System.Windows.Forms.Timer timer = new() { Interval = 1000 };
     private readonly List<Button> scales = [];
@@ -65,7 +65,7 @@ internal sealed class MonitoringForm : Form
     protected override void OnShown(EventArgs e)
     {
         base.OnShown(e);
-        if (collect) client ??= new MonitoringClient(history);
+        if (collect) client ??= history.Collect();
         timer.Start();
     }
 

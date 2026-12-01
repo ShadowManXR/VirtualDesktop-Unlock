@@ -251,5 +251,6 @@
   "Launch arguments (optional)": "Arguments de lancement (facultatif)",
   "Launch arguments…": "Arguments de lancement…",
   "Could not save launch arguments": "Impossible d’enregistrer les arguments de lancement",
-  "Save": "Enregistrer"
+  "Save": "Enregistrer",
+  "Overlays": "Superpositions"
 }

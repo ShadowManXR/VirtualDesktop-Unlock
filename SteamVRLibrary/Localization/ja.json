@@ -251,5 +251,6 @@
   "Launch arguments (optional)": "起動引数（任意）",
   "Launch arguments…": "起動引数…",
   "Could not save launch arguments": "起動引数を保存できませんでした",
-  "Save": "保存"
+  "Save": "保存",
+  "Overlays": "オーバーレイ"
 }

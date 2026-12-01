@@ -251,5 +251,6 @@
   "Launch arguments (optional)": "Startargumente (optional)",
   "Launch arguments…": "Startargumente…",
   "Could not save launch arguments": "Startargumente konnten nicht gespeichert werden",
-  "Save": "Speichern"
+  "Save": "Speichern",
+  "Overlays": "Overlays"
 }

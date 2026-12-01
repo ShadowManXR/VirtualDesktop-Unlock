@@ -2,9 +2,9 @@
 
 # Virtual Desktop Unlock
 
-**v0.3.9-alpha** · Windows x64 · Unofficial · MIT
+**v0.4.0-alpha** · Windows x64 · Unofficial · MIT
 
-An unofficial program for extending Virtual Desktop Streaming. Modifications are applied only to the back-end server component installed on Windows; the client requires no modification. Add custom Steam games, including games that use third-party VR mods, to Virtual Desktop's actual headset Games tab using the optional runtime helper. The desktop companion app organizes your installed Steam games, saves selections for the helper, and provides optional headset-specific bitrate ceilings. There is also an option to set application launch presets, such as for FPS, quality, and FOV tangent.
+An unofficial program for extending Virtual Desktop Streaming through Windows components; the headset client requires no modification. Add custom Steam games, including games that use third-party VR mods, to Virtual Desktop's actual headset Games tab using the optional runtime helper. The desktop companion app organizes your installed Steam games, saves selections for the helper, and provides optional headset-specific bitrate ceilings. There is also an option to set application launch presets, such as for FPS, quality, and FOV tangent.
 
 > The application has only been tested on the Quest 3. The Quest client may differ from the versions for Pico 4, Galaxy XR (Android XR), HTC Vive Focus 3, etc., so this mod might not function correctly on those devices. Additionally, the mod is still under development and may contain bugs.
 
@@ -18,7 +18,8 @@ An unofficial program for extending Virtual Desktop Streaming. Modifications are
 | Game launch presets | Allows you to set custom launch parameters, such as FPS, quality, FOV tangent, VDXR render resolution, sharpening and gamma. These settings are applied before the game launches. Once the game is closed, the settings revert to their original values ​​as configured in VD. |
 | Unlimited bitrate | Allows you to set your own bitrate limit for Wi-Fi or USB connections, though there is no guarantee that the stream will work correctly. This is an experimental feature. |
 | Remap Buttons | Key binding modifications for SteamVR and OpenXR games at the streamer level. |
-| Monitoring | View FPS, measured video payload bitrate, battery, and latency graphs with hover readings and averages. Samples are collected every second only while Monitoring is open, with a rolling two-hour history and four time ranges.|
+| Monitoring | View FPS, measured video payload bitrate, battery, and latency graphs with hover readings and averages. Samples are collected every second while Monitoring is open or a Monitoring overlay is enabled, with a rolling two-hour history and four time ranges. |
+| Overlays (experimental) | Display a monitor, window, or Monitoring panel inside x64 OpenXR games using Direct3D 11/12. Anchor it to the headset, either controller, or the play-area floor center, with independent position/rotation offsets and panel widths. Choose a capture rate of 1–30 FPS (default 1) and optionally show the panel only within the selected angle (15° by default) of headset viewing direction. Disabled by default; first activation/update needs administrator approval, and enabling requires a game restart. Keep VD Unlock running. The installed layer stays passive when disabled. Window capture uses Windows Graphics Capture; minimized or protected windows are unavailable. Panels are view-only. |
 
 ## Download and run
 
@@ -51,7 +52,7 @@ Compatibility analysis is saved to `%ProgramData%\Virtual Desktop Unlock\compati
 
 **Game library**
 
-![Main window showing the Steam games and VD cache games lists](screenshots/0.3.4/Screenshot%202026-11-24%20214541.png)
+![Main window showing the Steam games and VD cache games lists](screenshots/0.4.0/Screenshot%202026-12-01%20171549.png)
 
 **Bitrate profiles**
 

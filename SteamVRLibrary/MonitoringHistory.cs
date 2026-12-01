@@ -8,6 +8,30 @@ internal sealed class MonitoringHistory
     internal static readonly TimeSpan Retention = TimeSpan.FromHours(2);
     private readonly Queue<MonitoringSample> samples = new();
     private readonly object gate = new();
+    private MonitoringClient? client;
+    private int consumers;
+    internal bool IsCollecting { get { lock (gate) return consumers > 0; } }
+    internal event EventHandler? CollectionChanged;
+
+    internal IDisposable Collect()
+    {
+        lock (gate) { if (consumers++ == 0) client = new MonitoringClient(this); }
+        CollectionChanged?.Invoke(this, EventArgs.Empty);
+        return new CollectionLease(this);
+    }
+
+    private sealed class CollectionLease(MonitoringHistory owner) : IDisposable
+    {
+        private MonitoringHistory? history = owner;
+        public void Dispose()
+        {
+            var previous = Interlocked.Exchange(ref history, null);
+            if (previous == null) return;
+            lock (previous.gate)
+                if (--previous.consumers == 0) { previous.client?.Dispose(); previous.client = null; }
+            previous.CollectionChanged?.Invoke(previous, EventArgs.Empty);
+        }
+    }
 
     internal void Add(MonitoringSample sample)
     {

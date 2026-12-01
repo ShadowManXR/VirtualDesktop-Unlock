@@ -15,13 +15,13 @@ using System.Text;
 using System.Threading;
 using VirtualDesktop.Unlock;
 
-[assembly: AssemblyVersion("0.3.9.0")]
-[assembly: AssemblyFileVersion("0.3.9.0")]
+[assembly: AssemblyVersion("0.4.0.0")]
+[assembly: AssemblyFileVersion("0.4.0.0")]
 [assembly: AssemblyProduct("Virtual Desktop Unlock")]
 
 internal static class StreamerSetup
 {
-    private const string Title = "Virtual Desktop Unlock Installer - 0.3.9-alpha";
+    private const string Title = "Virtual Desktop Unlock Installer - 0.4.0-alpha";
     internal const string ProductName = "Virtual Desktop Unlock";
     internal const string UninstallKey = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\VirtualDesktopUnlock";
     internal const string InstalledFilesName = "installed-files.xml";
@@ -37,6 +37,11 @@ internal static class StreamerSetup
     {
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
+        if(args.Length==1 && args[0]=="--install-overlays")
+        {
+            try { InstallOverlayLayer(); return 0; }
+            catch(Exception error) {LogBootstrapError(error);MessageBox.Show(error.Message,Title,MessageBoxButtons.OK,MessageBoxIcon.Warning);return 1;}
+        }
         if(args.Length>0 && args[0]=="--remove-app-worker") return RemoveApplicationWorker(args);
         if(args.Contains("--remove-app")) return BeginRemoveApplication();
         bool analyze = args.Length > 0 && args[0] == "--analyze";
@@ -154,8 +159,11 @@ internal static class StreamerSetup
             Directory.CreateDirectory(destination);
             int copied=0,total=Directory.GetFiles(staging,"*",SearchOption.AllDirectories).Length;
             changed=DeployFiles(staging,destination,file=>{if(update!=null)update("Installing application files...",(int)(100L*copied++/Math.Max(1,total)));});
+            // An already-enabled overlay is upgraded under this existing elevation.
+            // New installations keep the feature opt-in.
+            if(HasOverlayRegistration())InstallOverlayLayer();
             if(update!=null)update("Creating shortcuts and registering the application...",-1);
-            File.WriteAllText(Path.Combine(destination,"installed.txt"),"0.3.9-alpha");
+            File.WriteAllText(Path.Combine(destination,"installed.txt"),"0.4.0-alpha");
             string installer=Path.Combine(destination,"Virtual Desktop Unlock Installer.exe");
             if(!String.Equals(installer,Assembly.GetExecutingAssembly().Location,StringComparison.OrdinalIgnoreCase))
                 File.Copy(Assembly.GetExecutingAssembly().Location,installer,true);
@@ -190,7 +198,7 @@ internal static class StreamerSetup
     internal static Dictionary<string,object> RegistrationValues(string directory)
     {
         return new Dictionary<string,object> {
-            {"DisplayName",ProductName},{"DisplayVersion","0.3.9-alpha"},{"Publisher","ShadowManXR"},
+            {"DisplayName",ProductName},{"DisplayVersion","0.4.0-alpha"},{"Publisher","ShadowManXR"},
             {"InstallLocation",directory},{"DisplayIcon",Path.Combine(directory,ProductName+".exe")},
             {"UninstallString","\""+Path.Combine(directory,ProductName+" Installer.exe")+"\" --remove-app"},
             {"URLInfoAbout","https://github.com/ShadowManXR/VirtualDesktop-Unlock"},
@@ -321,6 +329,7 @@ internal static class StreamerSetup
             using(var startup=Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run",true))
                 if(startup!=null && String.Equals(startup.GetValue(ProductName) as string,"\""+Path.Combine(args[1],ProductName+".exe")+"\"",StringComparison.OrdinalIgnoreCase))startup.DeleteValue(ProductName,false);
             RemoveInstalledFiles(args[1]);
+            RemoveOverlayRegistration();
             RemoveShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonStartMenu),"Programs",ProductName+".lnk"),args[1]);
             RemoveShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory),ProductName+".lnk"),args[1]);
             using(var machine=RegistryKey.OpenBaseKey(RegistryHive.LocalMachine,RegistryView.Registry64))machine.DeleteSubKeyTree(UninstallKey,false);
@@ -340,6 +349,79 @@ internal static class StreamerSetup
         string script="$ErrorActionPreference='Stop'; for($attempt=0;$attempt -lt 120;$attempt++){try{[IO.File]::Delete("+fileLiteral+");[IO.Directory]::Delete("+folderLiteral+");exit}catch{Start-Sleep -Milliseconds 500}}";
         var info=new ProcessStartInfo(Path.Combine(Environment.SystemDirectory,"WindowsPowerShell","v1.0","powershell.exe"),"-NoProfile -NonInteractive -EncodedCommand "+Convert.ToBase64String(Encoding.Unicode.GetBytes(script))) {UseShellExecute=false,CreateNoWindow=true};
         try{Process.Start(info);}catch{ /* Removal result remains available to the user. */ }
+    }
+
+    private static void RemoveOverlayRegistration()
+    {
+        string manifest=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Virtual Desktop Unlock","Overlays","VDUnlock.Overlays.json");
+        using(var user=RegistryKey.OpenBaseKey(RegistryHive.CurrentUser,RegistryView.Registry64))
+        using(var layers=user.OpenSubKey(@"SOFTWARE\Khronos\OpenXR\1\ApiLayers\Implicit",true))
+            if(layers!=null)layers.DeleteValue(manifest,false);
+        string installed=Path.Combine(InstallDirectory,"OpenXRLayer","VDUnlock.Overlays.json");
+        using(var machine=RegistryKey.OpenBaseKey(RegistryHive.LocalMachine,RegistryView.Registry64))
+        using(var layers=machine.OpenSubKey(@"SOFTWARE\Khronos\OpenXR\1\ApiLayers\Implicit",true))
+            if(layers!=null)layers.DeleteValue(installed,false);
+        // DLLs can still be mapped by a game. Registration removal is sufficient
+        // to prevent future loads; leave locked files for a later app installation.
+        string folder=Path.GetDirectoryName(installed);
+        if(Directory.Exists(folder) && (File.GetAttributes(folder)&FileAttributes.ReparsePoint)==0)
+            foreach(string file in Directory.GetFiles(folder))
+                if(Path.GetFileName(file)=="VDUnlock.Overlays.json" || Path.GetFileName(file)=="LICENSE.OpenXR" ||
+                    (Path.GetFileName(file).StartsWith("VDUnlock.Overlays-",StringComparison.Ordinal) && Path.GetExtension(file)==".dll"))
+                    try{File.Delete(file);}catch(IOException){}
+    }
+
+    private static void InstallOverlayLayer()
+    {
+        byte[] binary,license;
+        using(var input=Assembly.GetExecutingAssembly().GetManifestResourceStream("Application.zip"))
+        using(var archive=new ZipArchive(input,ZipArchiveMode.Read))
+        {
+            binary=ReadOverlayEntry(archive,"openxr-layer/VDUnlock.Overlays.dll");
+            license=ReadOverlayEntry(archive,"openxr-layer/LICENSE.OpenXR");
+        }
+        string hash;
+        using(var sha=System.Security.Cryptography.SHA256.Create())hash=BitConverter.ToString(sha.ComputeHash(binary)).Replace("-","").ToLowerInvariant();
+        string folder=Path.Combine(InstallDirectory,"OpenXRLayer");
+        if(Directory.Exists(InstallDirectory) && (File.GetAttributes(InstallDirectory)&FileAttributes.ReparsePoint)!=0)throw new IOException("The application folder must not be a symbolic link.");
+        if(Directory.Exists(folder) && (File.GetAttributes(folder)&FileAttributes.ReparsePoint)!=0)throw new IOException("The overlay folder must not be a symbolic link.");
+        Directory.CreateDirectory(folder);
+        var security=new DirectorySecurity();security.SetAccessRuleProtection(true,false);
+        security.SetOwner(new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid,null));
+        foreach(var account in new[]{WellKnownSidType.BuiltinAdministratorsSid,WellKnownSidType.LocalSystemSid})
+            security.AddAccessRule(new FileSystemAccessRule(new SecurityIdentifier(account,null),FileSystemRights.FullControl,InheritanceFlags.ContainerInherit|InheritanceFlags.ObjectInherit,PropagationFlags.None,AccessControlType.Allow));
+        security.AddAccessRule(new FileSystemAccessRule(new SecurityIdentifier(WellKnownSidType.BuiltinUsersSid,null),FileSystemRights.ReadAndExecute,InheritanceFlags.ContainerInherit|InheritanceFlags.ObjectInherit,PropagationFlags.None,AccessControlType.Allow));
+        Directory.SetAccessControl(folder,security);
+        string dll=Path.Combine(folder,"VDUnlock.Overlays-"+hash+".dll");
+        if(!File.Exists(dll))File.WriteAllBytes(dll,binary);
+        File.WriteAllBytes(Path.Combine(folder,"LICENSE.OpenXR"),license);
+        string manifest=Path.Combine(folder,"VDUnlock.Overlays.json");
+        string json="{\"file_format_version\":\"1.0.0\",\"api_layer\":{\"name\":\"XR_APILAYER_VDUnlock_overlays\",\"library_path\":\""+dll.Replace("\\","\\\\")+"\",\"api_version\":\"1.1\",\"implementation_version\":\"2\",\"description\":\"Virtual Desktop Unlock experimental x64 overlays\",\"disable_environment\":\"VD_UNLOCK_DISABLE_OVERLAYS\"}}";
+        File.WriteAllText(manifest+".tmp",json,Encoding.UTF8);
+        if(File.Exists(manifest))File.Replace(manifest+".tmp",manifest,null);else File.Move(manifest+".tmp",manifest);
+        using(var machine=RegistryKey.OpenBaseKey(RegistryHive.LocalMachine,RegistryView.Registry64))
+        using(var layers=machine.CreateSubKey(@"SOFTWARE\Khronos\OpenXR\1\ApiLayers\Implicit"))
+            layers.SetValue(manifest,0,RegistryValueKind.DWord);
+        string legacy=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),ProductName,"Overlays","VDUnlock.Overlays.json");
+        using(var user=Registry.CurrentUser.OpenSubKey(@"SOFTWARE\Khronos\OpenXR\1\ApiLayers\Implicit",true))if(user!=null)user.DeleteValue(legacy,false);
+    }
+
+    private static bool HasOverlayRegistration()
+    {
+        string manifest=Path.Combine(InstallDirectory,"OpenXRLayer","VDUnlock.Overlays.json");
+        using(var machine=RegistryKey.OpenBaseKey(RegistryHive.LocalMachine,RegistryView.Registry64))
+        using(var layers=machine.OpenSubKey(@"SOFTWARE\Khronos\OpenXR\1\ApiLayers\Implicit"))
+            if(layers!=null && layers.GetValue(manifest)!=null)return true;
+        string legacy=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),ProductName,"Overlays","VDUnlock.Overlays.json");
+        using(var user=Registry.CurrentUser.OpenSubKey(@"SOFTWARE\Khronos\OpenXR\1\ApiLayers\Implicit"))
+            return user!=null && user.GetValue(legacy)!=null;
+    }
+
+    private static byte[] ReadOverlayEntry(ZipArchive archive,string name)
+    {
+        var entry=archive.GetEntry(name);
+        if(entry==null || entry.Length<=0 || entry.Length>16*1024*1024)throw new InvalidDataException("Invalid overlay payload: "+name);
+        using(var input=entry.Open())using(var output=new MemoryStream()){input.CopyTo(output);return output.ToArray();}
     }
 
     internal static void ExtractApplication(Stream input,string staging)
