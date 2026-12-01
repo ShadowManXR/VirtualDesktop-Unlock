@@ -48,6 +48,7 @@ Compatibility analysis is saved to `%ProgramData%\Virtual Desktop Unlock\compati
 | Fix Dongle Wi-Fi | Add the ability to connect to a PC via a USB or PCIe Wi-Fi adapter. |
 | Custom VR environments | Upload your own VR environments |
 | Fix Screenshot Issue | Removing edge blur and black bars at low tangent FOV |
+| Organize screenshots | Organize screenshots by specific games, or by day, week, or month. You can also add titles to your screenshots. |
 
 ## Screenshots
 
