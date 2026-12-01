@@ -71,6 +71,10 @@ Compatibility analysis is saved to `%ProgramData%\Virtual Desktop Unlock\compati
 
 ![Monitoring](screenshots/0.3.4/Screenshot%202026-11-24%20213240.png)
 
+**Monitoring in OpenXR game**
+
+![Monitoring](screenshots/0.4.0/VirtualDesktop.Android-20261201-154018.jpg)
+
 ## Build
 
 Install the .NET 10 SDK on Windows x64. The build also uses the .NET Framework C# compiler and WPF reference assemblies supplied with Windows. The app has no third-party NuGet dependencies.
