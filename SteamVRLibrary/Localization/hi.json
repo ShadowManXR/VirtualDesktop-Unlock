@@ -1,4 +1,7 @@
 {
+  "Use game names for screenshots": "स्क्रीनशॉट के लिए गेम नाम इस्तेमाल करें",
+  "Could not save screenshot setting": "स्क्रीनशॉट सेटिंग सहेजी नहीं जा सकी",
+  "Launch from VD’s Games tab after enabling. Keeps the timestamp and file extension.": "सक्षम करने के बाद VD के Games टैब से गेम शुरू करें। समय और फ़ाइल एक्सटेंशन बने रहते हैं।",
   "Controllers": "कंट्रोलर",
   "Enable controller offsets": "कंट्रोलर ऑफ़सेट सक्षम करें",
   "Left controller": "बायाँ कंट्रोलर",

@@ -2,7 +2,7 @@
 
 # Virtual Desktop Unlock
 
-**v0.4.1-alpha** · Windows x64 · Unofficial · MIT
+**v0.4.2-alpha** · Windows x64 · Unofficial · MIT
 
 An unofficial program for extending Virtual Desktop Streaming through Windows components; the headset client requires no modification. Add custom Steam games, including games that use third-party VR mods, to Virtual Desktop's actual headset Games tab using the optional runtime helper. The desktop companion app organizes your installed Steam games, saves selections for the helper, and provides optional headset-specific bitrate ceilings. There is also an option to set application launch presets, such as for FPS, quality, and FOV tangent.
 
@@ -96,6 +96,8 @@ That test uses an isolated configuration directory and does not launch a VR game
 The MIT license applies to this project's original code. The icon incorporates Virtual Desktop branding; see [artwork attribution](assets/README.md). Install Virtual Desktop and Steam separately from their official sources.
 
 Controller offsets: select a game in **VD cache games**, then click **Controllers**. Configure per-game left/right position (meters) and rotation (degrees). Experimental Streamer-level support for SteamVR/OpenVR and VDXR/OpenXR, disabled by default. Update the Streamer integration and restart Streamer after upgrading, then save a preset and launch the game through Virtual Desktop. The OpenXR layer does not apply controller offsets.
+
+Screenshot names: **Settings → Use game names for screenshots** is enabled by default. Launch a game from VD’s Games tab. VD screenshots saved by Streamer use a safe lowercase game prefix, such as `forefront-20261203-123456.jpg`, retaining the timestamp, extension and screenshot folder. You can disable it in Settings. Existing files are not renamed. Delayed transfers use saved game-session history (up to 90 days / 2,000 sessions); unknown or ambiguous sessions keep the original name. Keep the headset and PC clocks/time zones aligned. Update the Streamer integration after upgrading.
 
 ## Disclaimer
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.2-alpha — 2026-12-03
+
+- Removed Fovea Size from Settings and stopped applying legacy fovea overrides.
+- Added optional game names for VD screenshots, enabled by default. Preserves capture timestamps, image extensions, and the configured screenshot folder.
+- Uses recorded game sessions for delayed transfers and creates unique filenames without overwriting existing screenshots.
+
+
 ## 0.4.1-alpha — 2026-12-02
 
 - Added per-game left/right controller position and rotation offsets through the Controllers window.

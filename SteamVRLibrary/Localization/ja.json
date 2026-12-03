@@ -1,4 +1,7 @@
 {
+  "Use game names for screenshots": "スクリーンショットにゲーム名を使用",
+  "Could not save screenshot setting": "スクリーンショット設定を保存できませんでした",
+  "Launch from VD’s Games tab after enabling. Keeps the timestamp and file extension.": "有効化後、VD の Games タブからゲームを起動してください。日時と拡張子は保持されます。",
   "Controllers": "コントローラー",
   "Enable controller offsets": "コントローラーのオフセットを有効化",
   "Left controller": "左コントローラー",

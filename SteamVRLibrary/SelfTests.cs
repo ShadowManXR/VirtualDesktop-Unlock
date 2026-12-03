@@ -263,28 +263,9 @@ internal static class SelfTests
                 streamer.Fail = false;
                 form.RestartStreamerAsync().GetAwaiter().GetResult();
                 Check(!restart.Visible && streamer.Restarts == 2, "Confirmed restart hides the message");
-                new FoveaSizePreferences(Path.Combine(Path.GetDirectoryName(uiPath)!, "FoveaSize.txt")).Save(30);
+                File.WriteAllText(Path.Combine(Path.GetDirectoryName(uiPath)!, "FoveaSize.txt"), "30");
                 form.LoadPreview(scan);
-                Check(restart.Visible && restart.Enabled && restart.Text == "Restart Streamer to apply the Fovea Size change.",
-                    "Saving a fovea size shows a clickable notice even when library changes are applied");
-                streamer.IsRunning = false;
-                form.LoadPreview(scan);
-                Check(restart.Visible && restart.Enabled && restart.Text == "Run Streamer",
-                    "Pending fovea changes show Run Streamer when Streamer is stopped");
-                streamer.IsRunning = true;
-                form.LoadPreview(scan);
-                Check(restart.Text == "Restart Streamer to apply the Fovea Size change.",
-                    "Running Streamer restores the fovea restart notice");
-                form.RestartStreamerAsync().GetAwaiter().GetResult();
-                Check(!restart.Visible && streamer.AppliedFoveaSize == 30,
-                    "The fovea notice clears when the restarted helper confirms the saved size");
-                var stamp = new DateTime(2026, 11, 13, 12, 0, 0, DateTimeKind.Utc);
-                string[] foveaLogs = ["2026-11-13T11:59:00+00:00 [42] Applied fovea size: 30%.",
-                    "2026-11-13T12:00:00+00:00 [42] Applied fovea size: 25%.",
-                    "2026-11-13T12:00:00+00:00 [43] Applied fovea size: 30%."];
-                Check(!StreamerControl.MatchesFoveaSize(foveaLogs, 42, stamp, 30) &&
-                    StreamerControl.MatchesFoveaSize(foveaLogs, 42, stamp, 25),
-                    "Fovea confirmation ignores old processes and different sizes");
+                Check(!restart.Visible, "Legacy fovea preferences no longer trigger a restart notice");
                 right.Items.Cast<ListViewItem>().Single(x => ((Game)x.Tag!).Id == "952060").Selected = true;
                 removeButton.PerformClick();
                 Check(left.Items.Count == 1 && right.Items.Count == 1 && new LibraryStore(uiPath).Load()!.Games.Count == 1, "Remove button moves RE3 back and saves");
@@ -454,6 +435,7 @@ internal static class SelfTests
             MonitoringTests.Run(root, Check);
             OverlayTests.Run(root, Check);
             ControllerOffsetsTests.Run(root, Check);
+            ScreenshotSettingsTests.Run(root, Check);
             WindowCaptureSessionTests.Run(Check);
             LocalizationTests.Run(root, Check);
             File.WriteAllLines(Path.Combine(root, "results.txt"), checks);

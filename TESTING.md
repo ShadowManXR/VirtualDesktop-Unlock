@@ -1,4 +1,14 @@
-# Virtual Desktop Unlock 0.4.1-alpha validation guide
+# Virtual Desktop Unlock 0.4.2-alpha validation guide
+
+## Game names for screenshots
+
+- Confirm **Settings → Use game names for screenshots** is on on a clean profile. Disable it, close and reopen Settings, and verify the explicit opt-out persists. Re-enable it for naming tests. Confirm there is no Fovea Size control and an old `FoveaSize.txt` does not produce a restart notice or affect Streamer.
+- Update Streamer integration, enable the option and launch Forefront from VD’s Games tab. Capture a VD screenshot: the configured folder should receive `forefront-<original date/time>.jpg` (or the original image extension). Compare bytes and dimensions; this feature changes only the filename.
+- Close Forefront, launch another game, and transfer a previously captured screenshot. Its capture timestamp must select Forefront from persisted session history rather than the currently running game. Restart Streamer and repeat. Headset timestamps use the PC’s local time zone; mismatched clocks, ambiguous DST timestamps and unknown/overlapping sessions retain the original name.
+- Verify Steam games, custom VR programs and Venture dashboard tiles. Custom/Venture games require their tile catalog to have loaded. Other Oculus games without a resolved title stay unchanged. Games launched outside VD are not assigned a guessed name.
+- Capture while outside a tracked game, disable the option, or use a non-VD file: original behavior must remain. Existing screenshots are never renamed. Creating the same game/timestamp filename twice must produce a numbered suffix without overwriting image bytes.
+- Test titles containing punctuation, slashes, Unicode or reserved Windows device names. All output files must stay in Streamer’s configured screenshot folder. Session history is bounded to 90 days and 2,000 records.
+- Automated screenshot tests discover the installed Streamer screenshot receiver and intercept its actual file-write delegate, using owned fixture files. They do not change a running Streamer or real screenshots. Live Quest capture/transfer validation remains necessary.
 
 ## Controller offsets (experimental Streamer backend)
 

@@ -1,4 +1,7 @@
 {
+  "Use game names for screenshots": "استخدام أسماء الألعاب للقطات الشاشة",
+  "Could not save screenshot setting": "تعذر حفظ إعداد لقطات الشاشة",
+  "Launch from VD’s Games tab after enabling. Keeps the timestamp and file extension.": "بعد التفعيل، شغّل اللعبة من تبويب Games في VD. يُحتفظ بالتاريخ والوقت وامتداد الملف.",
   "Controllers": "وحدات التحكم",
   "Enable controller offsets": "تفعيل إزاحات وحدات التحكم",
   "Left controller": "وحدة التحكم اليسرى",

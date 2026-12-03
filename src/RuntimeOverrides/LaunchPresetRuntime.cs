@@ -120,9 +120,11 @@ namespace VirtualDesktop.LibraryOverrides
             int platform=Convert.ToInt32(platformField.GetValue(game));ulong id=Convert.ToUInt64(idField.GetValue(game));
             var remap = ButtonRemapRuntime.BeginLaunch(platform, id);
             var controllers = ControllerOffsetRuntime.BeginLaunch(platform, id);
+            var screenshots = ScreenshotRuntime.BeginLaunch(platform, id);
             try
             {
                 var launch = LaunchGame(game, platform, id);
+                if (screenshots != null) launch = ScreenshotRuntime.ObserveLaunch(screenshots, launch);
                 if (controllers != null) launch = ControllerOffsetRuntime.ObserveLaunch(controllers, launch);
                 return remap == null ? launch : ButtonRemapRuntime.ObserveLaunch(remap, launch);
             }
@@ -130,6 +132,7 @@ namespace VirtualDesktop.LibraryOverrides
             {
                 if (remap != null) ButtonRemapRuntime.Cancel(remap);
                 if (controllers != null) ControllerOffsetRuntime.Cancel(controllers);
+                if (screenshots != null) ScreenshotRuntime.Cancel(screenshots);
                 throw;
             }
         }

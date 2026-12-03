@@ -2,7 +2,7 @@
 param([string]$StreamerPath,[switch]$SkipTests)
 $ErrorActionPreference='Stop'
 $root=$PSScriptRoot
-$version='0.4.1-alpha'
+$version='0.4.2-alpha'
 $env:DOTNET_CLI_HOME=Join-Path $root '.dotnet-build'
 $env:DOTNET_CLI_TELEMETRY_OPTOUT='1'
 $env:DOTNET_GENERATE_ASPNET_CERTIFICATE='false'
@@ -50,8 +50,8 @@ $ventureSources=@('/reference:System.Web.Extensions.dll','/reference:System.Draw
     (Join-Path $root 'Shared\MonitoringProtocol.cs'),
     (Join-Path $root 'src\RuntimeOverrides\MonitoringRuntime.cs'))
 $compatSources=@((Join-Path $root 'Shared\StreamerSymbols.cs'),(Join-Path $root 'Shared\CompatibilitySignatures.cs'),(Join-Path $root 'Shared\StreamerProfile.cs'),('/resource:'+(Join-Path $root 'compatibility\StreamerSignatures.xml')+',VDUnlock.Compatibility.Signatures.xml'))
-$remapSources=@((Join-Path $root 'src\RuntimeOverrides\ControllerOffsetRuntime.cs'),(Join-Path $root 'Shared\ControllerOffsetProfile.cs'),(Join-Path $root 'src\RuntimeOverrides\ButtonRemapRuntime.cs'),(Join-Path $root 'Shared\ButtonRemapProfile.cs'))
-& $compiler /nologo /target:library ('/out:'+(Join-Path $hook 'VirtualDesktop.LibraryOverrides.dll')) $references $ventureSources $remapSources $compatSources (Join-Path $root 'src\RuntimeOverrides\LibraryOverrides.cs') (Join-Path $root 'src\RuntimeOverrides\BitrateRuntime.cs') (Join-Path $root 'src\RuntimeOverrides\LaunchPresetRuntime.cs') (Join-Path $root 'src\RuntimeOverrides\LaunchPresetRecovery.cs') (Join-Path $root 'src\RuntimeOverrides\SteamGameLifetime.cs') (Join-Path $root 'Shared\LaunchPresetConfiguration.cs') (Join-Path $root 'Shared\BitrateConfiguration.cs') (Join-Path $root 'Shared\FoveaSizePreferences.cs')
+$remapSources=@((Join-Path $root 'src\RuntimeOverrides\ScreenshotRuntime.cs'),(Join-Path $root 'Shared\ScreenshotPreferences.cs'),(Join-Path $root 'Shared\ScreenshotNaming.cs'),(Join-Path $root 'src\RuntimeOverrides\ControllerOffsetRuntime.cs'),(Join-Path $root 'Shared\ControllerOffsetProfile.cs'),(Join-Path $root 'src\RuntimeOverrides\ButtonRemapRuntime.cs'),(Join-Path $root 'Shared\ButtonRemapProfile.cs'))
+& $compiler /nologo /target:library ('/out:'+(Join-Path $hook 'VirtualDesktop.LibraryOverrides.dll')) $references $ventureSources $remapSources $compatSources (Join-Path $root 'src\RuntimeOverrides\LibraryOverrides.cs') (Join-Path $root 'src\RuntimeOverrides\BitrateRuntime.cs') (Join-Path $root 'src\RuntimeOverrides\LaunchPresetRuntime.cs') (Join-Path $root 'src\RuntimeOverrides\LaunchPresetRecovery.cs') (Join-Path $root 'src\RuntimeOverrides\SteamGameLifetime.cs') (Join-Path $root 'Shared\LaunchPresetConfiguration.cs') (Join-Path $root 'Shared\BitrateConfiguration.cs')
 if($LASTEXITCODE -ne 0){throw 'Runtime helper build failed.'}
 Copy-Item -LiteralPath (Join-Path $root 'src\RuntimeOverrides\RuntimeHook.config') -Destination (Join-Path $hook 'VirtualDesktop.Streamer.exe.config')
 [xml]$hookConfiguration=Get-Content -LiteralPath (Join-Path $hook 'VirtualDesktop.Streamer.exe.config') -Raw
@@ -87,6 +87,12 @@ if(!$SkipTests){
         if($LASTEXITCODE -ne 0){throw 'Controller offset tests did not compile.'}
         & (Join-Path $hook 'ControllerOffsetTests.exe') ([IO.Path]::GetFullPath($StreamerPath))
         if($LASTEXITCODE -ne 0){throw 'Controller offset tests failed.'}
+    }
+    if($StreamerPath){
+        & $compiler /nologo /target:exe ('/out:'+(Join-Path $hook 'ScreenshotTests.exe')) ('/reference:'+(Join-Path $hook 'VirtualDesktop.LibraryOverrides.dll')) (Join-Path $root 'src\RuntimeOverrides\ScreenshotTests.cs')
+        if($LASTEXITCODE -ne 0){throw 'Screenshot tests did not compile.'}
+        & (Join-Path $hook 'ScreenshotTests.exe') ([IO.Path]::GetFullPath($StreamerPath)) (Join-Path $tests 'screenshots')
+        if($LASTEXITCODE -ne 0){throw 'Screenshot tests failed.'}
     }
     & $compiler /nologo /optimize+ /target:exe ('/out:'+(Join-Path $hook 'LaunchPresetTests.exe')) ('/reference:'+(Join-Path $hook 'VirtualDesktop.LibraryOverrides.dll')) (Join-Path $root 'src\RuntimeOverrides\LaunchPresetTests.cs')
     if($LASTEXITCODE -ne 0){throw 'Launch-preset tests did not compile.'}

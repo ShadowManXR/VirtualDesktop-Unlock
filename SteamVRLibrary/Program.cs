@@ -107,7 +107,7 @@ public sealed class LibraryForm : Form
         LinkColor = Color.FromArgb(255, 171, 83), VisitedLinkColor = Color.FromArgb(255, 171, 83), ActiveLinkColor = Color.White
     };
     private readonly IStreamerControl streamerControl;
-    private readonly FoveaSizePreferences foveaPreferences;
+    private readonly ScreenshotPreferences screenshotPreferences;
     private readonly System.Windows.Forms.Timer restartTimer = new() { Interval = 3000 };
     private uint[]? syncedIds;
     private readonly Button add = MakeButton("Add to VR  →", primary: true);
@@ -133,8 +133,8 @@ public sealed class LibraryForm : Form
             : Path.Combine(AppContext.BaseDirectory, "Data", "library.json")));
         customGames = new CustomGames(preview || libraryPath != null
             ? Path.Combine(Path.GetDirectoryName(store.Path)!, "CustomGames.xml") : CustomGameCatalog.DefaultPath);
-        foveaPreferences = new FoveaSizePreferences(preview || libraryPath != null
-            ? Path.Combine(Path.GetDirectoryName(store.Path)!, "FoveaSize.txt") : FoveaSizePreferences.DefaultPath);
+        screenshotPreferences = new ScreenshotPreferences(preview || libraryPath != null
+            ? Path.Combine(Path.GetDirectoryName(store.Path)!, "ScreenshotGameNames.enabled") : ScreenshotPreferences.DefaultPath);
         launchPresetStore = new LaunchPresetStore(preview || libraryPath != null
             ? Path.Combine(Path.GetDirectoryName(store.Path)!, "LaunchPresets.xml") : VirtualDesktop.Unlock.LaunchPresetConfiguration.DefaultPath);
         this.traySettings = traySettings ?? new TraySettings(preview || libraryPath != null
@@ -703,24 +703,15 @@ public sealed class LibraryForm : Form
         bitrateStatus.Text = bitratePreferences.StatusText;
         if (!busy)
         {
-            bool foveaPending = FoveaSizeRequiresRestart();
-            Localizer.SetText(restart, !streamerControl.IsRunning ? "Run Streamer" : foveaPending
-                ? "Restart Streamer to apply the Fovea Size change."
-                : "Restart Streamer and reconnect to apply custom additions");
-            restart.Visible = installed && !updateRequired && (CustomGamesRequireRestart() || foveaPending || (syncedIds != null && !streamerControl.IsApplied(syncedIds)) ||
+            Localizer.SetText(restart, !streamerControl.IsRunning ? "Run Streamer" : "Restart Streamer and reconnect to apply custom additions");
+            restart.Visible = installed && !updateRequired && (CustomGamesRequireRestart() || (syncedIds != null && !streamerControl.IsApplied(syncedIds)) ||
                 bitratePreferences.RequiresRestart);
         }
     }
 
-    private bool FoveaSizeRequiresRestart()
-    {
-        try { return foveaPreferences.Read() is int size && !streamerControl.IsFoveaSizeApplied(size); }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException) { return false; }
-    }
-
     private bool RestartChangesPending() =>
         (syncedIds != null && !streamerControl.IsApplied(syncedIds)) ||
-        bitratePreferences.RequiresRestart || FoveaSizeRequiresRestart() || CustomGamesRequireRestart();
+        bitratePreferences.RequiresRestart || CustomGamesRequireRestart();
 
     private bool CustomGamesRequireRestart() => File.Exists(customGames.Path) &&
         !streamerControl.IsCustomGamesApplied(CustomGameCatalog.Fingerprint(customGames.Path));
@@ -776,7 +767,7 @@ public sealed class LibraryForm : Form
     internal async Task RestartStreamerAsync()
     {
         if (streamerControl.IntegrationUpdateRequired) { await InstallIntegrationAsync(); return; }
-        if (busy || (syncedIds == null && !FoveaSizeRequiresRestart() && !CustomGamesRequireRestart())) return;
+        if (busy || (syncedIds == null && !CustomGamesRequireRestart())) return;
         busy = true; UpdateButtons(); Localizer.SetText(status, "Restarting Streamer…");
         try
         {
@@ -876,7 +867,7 @@ public sealed class LibraryForm : Form
         using var dialog = new SettingsForm(new WindowsStartupRegistration(), traySettings: traySettings,
             bitratePreferences: bitratePreferences,
             venturePreferences: new VirtualDesktop.Unlock.VenturePreferences(VirtualDesktop.Unlock.VenturePreferences.DefaultPath),
-            foveaPreferences: foveaPreferences);
+            screenshotPreferences: screenshotPreferences);
         dialog.Icon = Icon;
         dialog.ShowDialog(this);
         UpdateRestartNotice();

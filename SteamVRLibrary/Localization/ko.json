@@ -1,4 +1,7 @@
 {
+  "Use game names for screenshots": "스크린샷에 게임 이름 사용",
+  "Could not save screenshot setting": "스크린샷 설정을 저장하지 못했습니다",
+  "Launch from VD’s Games tab after enabling. Keeps the timestamp and file extension.": "활성화한 후 VD의 Games 탭에서 게임을 실행하세요. 타임스탬프와 확장자는 유지됩니다.",
   "Controllers": "컨트롤러",
   "Enable controller offsets": "컨트롤러 오프셋 사용",
   "Left controller": "왼쪽 컨트롤러",

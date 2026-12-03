@@ -53,7 +53,7 @@ public sealed class SettingsForm : Form
 {
     public SettingsForm(IStartupRegistration startup, bool showErrors = true, TraySettings? traySettings = null,
         BitratePreferences? bitratePreferences = null, VenturePreferences? venturePreferences = null,
-        FoveaSizePreferences? foveaPreferences = null)
+        ScreenshotPreferences? screenshotPreferences = null)
     {
         Text = "Settings — Virtual Desktop Unlock";
         BackColor = Color.FromArgb(14, 20, 31);
@@ -151,42 +151,30 @@ public sealed class SettingsForm : Form
             }
         };
         root.Controls.Add(ExperimentalOption(venture), 0, 6);
-        int? savedFoveaSize = null;
-        try { savedFoveaSize = foveaPreferences?.Read(); }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException)
+        var screenshots = new CheckBox
         {
-            AppLog.Current.Error("Could not read fovea size", error);
-        }
-        int initialFoveaSize = savedFoveaSize ?? FoveaSizePreferences.Default;
-        var fovea = new NumericUpDown
-        {
-            AccessibleName = "Fovea Size", DecimalPlaces = 2, Increment = 0.01m, Width = 86,
-            Minimum = FoveaSizePreferences.Minimum / 100m, Maximum = FoveaSizePreferences.Maximum / 100m,
-            Value = initialFoveaSize / 100m, Enabled = foveaPreferences != null
+            Text = "Use game names for screenshots", AccessibleName = "Use game names for screenshots",
+            AutoSize = true, Anchor = AnchorStyles.Left, Enabled = screenshotPreferences != null,
+            Checked = screenshotPreferences?.Enabled == true
         };
-        var foveaRow = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
-        foveaRow.Controls.Add(new Label { Text = "Fovea Size", AutoSize = true, Anchor = AnchorStyles.Left });
-        foveaRow.Controls.Add(fovea);
-        bool changedFoveaSize = false;
-        fovea.ValueChanged += (_, _) => changedFoveaSize = true;
-        root.Controls.Add(foveaRow, 0, 7);
+        bool updatingScreenshots = false;
+        screenshots.CheckedChanged += (_, _) =>
+        {
+            if (updatingScreenshots || screenshotPreferences == null) return;
+            try { screenshotPreferences.SetEnabled(screenshots.Checked); }
+            catch (Exception error)
+            {
+                updatingScreenshots = true; screenshots.Checked = screenshotPreferences.Enabled; updatingScreenshots = false;
+                if (showErrors) LocalizedMessageBox.Show(this, error, "Could not save screenshot setting", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        };
+        root.Controls.Add(screenshots, 0, 7);
         root.Controls.Add(new Label
         {
-            Text = "Changes the high-detail region in foveated streaming. Restart Streamer to apply.",
+            Text = "Launch from VD’s Games tab after enabling. Keeps the timestamp and file extension.",
             Dock = DockStyle.Fill, ForeColor = Color.FromArgb(159, 176, 199)
         }, 0, 8);
         var close = new Button { Text = "Done", DialogResult = DialogResult.OK, Size = new Size(100, 34), Anchor = AnchorStyles.Right, FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(108, 218, 188), ForeColor = BackColor };
-        FormClosing += (_, e) =>
-        {
-            int value = (int)decimal.Round(fovea.Value * 100m);
-            if (DialogResult != DialogResult.OK || foveaPreferences == null || !changedFoveaSize || value == savedFoveaSize) return;
-            try { foveaPreferences.Save(value); }
-            catch (Exception error)
-            {
-                e.Cancel = true;
-                if (showErrors) LocalizedMessageBox.Show(this, error, "Could not save fovea size", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            }
-        };
         var logs = new Button
         {
             Text = "Show logs", AutoSize = true, MinimumSize = new Size(100, 34),

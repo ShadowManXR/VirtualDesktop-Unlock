@@ -1,4 +1,7 @@
 {
+  "Use game names for screenshots": "使用游戏名称命名截图",
+  "Could not save screenshot setting": "无法保存截图设置",
+  "Launch from VD’s Games tab after enabling. Keeps the timestamp and file extension.": "启用后，从 VD 的 Games 标签启动游戏。保留时间戳和文件扩展名。",
   "Controllers": "控制器",
   "Enable controller offsets": "启用控制器偏移",
   "Left controller": "左控制器",

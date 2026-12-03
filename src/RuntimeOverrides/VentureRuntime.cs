@@ -161,7 +161,7 @@ namespace VirtualDesktop.LibraryOverrides
                     string[] values = { entry.Name, entry.Executable, "", Path.GetDirectoryName(entry.Executable), entry.Cover };
                     for (int index = 0; index < setters.Length; index++) setters[index].Invoke(game, new object[] { values[index] });
                     if (!exists) { add.Invoke(collection, new[] { game }); count++; }
-                    tiles[entry.DashboardId] = new Tile { Item = game, Launcher = entry.Executable, Arguments = entry.Arguments, Custom = true };
+                    tiles[entry.DashboardId] = new Tile { Name = entry.Name, Item = game, Launcher = entry.Executable, Arguments = entry.Arguments, Custom = true };
                 }
             }
             return count;
@@ -212,7 +212,7 @@ namespace VirtualDesktop.LibraryOverrides
                         for (int index = 0; index < setters.Length; index++)
                             setters[index].Invoke(entry, new object[] { values[index] });
                         add.Invoke(collection, new[] { entry });
-                        tiles[id] = new Tile { Item = entry, Launcher = launcher, Arguments = values[2] };
+                        tiles[id] = new Tile { Name = title, Item = entry, Launcher = launcher, Arguments = values[2] };
                         count++;
                         break;
                     }
@@ -344,10 +344,20 @@ namespace VirtualDesktop.LibraryOverrides
             catch (Exception error) { log("Venture exit notification failed: " + error.GetBaseException().Message); }
         }
 
+        internal static bool ScreenshotDescription(ulong id, out string name, out string target)
+        {
+            lock(catalogLock)
+            {
+                Tile tile;
+                if(tiles.TryGetValue(id,out tile)) {name=tile.Name;target=tile.Launcher;return true;}
+            }
+            name=target=null;return false;
+        }
+
         private sealed class Tile
         {
             internal object Item;
-            internal string Launcher, Arguments;
+            internal string Launcher, Arguments, Name;
             internal bool Custom;
         }
 

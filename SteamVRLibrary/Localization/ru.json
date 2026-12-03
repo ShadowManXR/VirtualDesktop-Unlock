@@ -1,4 +1,7 @@
 {
+  "Use game names for screenshots": "Использовать названия игр для скриншотов",
+  "Could not save screenshot setting": "Не удалось сохранить настройку скриншотов",
+  "Launch from VD’s Games tab after enabling. Keeps the timestamp and file extension.": "После включения запустите игру из вкладки Games в VD. Дата, время и расширение файла сохраняются.",
   "Controllers": "Контроллеры",
   "Enable controller offsets": "Включить смещения контроллеров",
   "Left controller": "Левый контроллер",

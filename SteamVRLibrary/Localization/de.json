@@ -1,4 +1,7 @@
 {
+  "Use game names for screenshots": "Spielnamen für Screenshots verwenden",
+  "Could not save screenshot setting": "Screenshot-Einstellung konnte nicht gespeichert werden",
+  "Launch from VD’s Games tab after enabling. Keeps the timestamp and file extension.": "Nach dem Aktivieren das Spiel über VD Games starten. Zeitstempel und Dateiendung bleiben erhalten.",
   "Controllers": "Controller",
   "Enable controller offsets": "Controller-Versatz aktivieren",
   "Left controller": "Linker Controller",

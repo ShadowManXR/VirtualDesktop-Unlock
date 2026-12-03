@@ -1,4 +1,7 @@
 {
+  "Use game names for screenshots": "Utiliser le nom du jeu pour les captures",
+  "Could not save screenshot setting": "Impossible d’enregistrer le réglage des captures",
+  "Launch from VD’s Games tab after enabling. Keeps the timestamp and file extension.": "Après activation, lancez le jeu depuis Games dans VD. La date et l’extension restent inchangées.",
   "Controllers": "Contrôleurs",
   "Enable controller offsets": "Activer les décalages des contrôleurs",
   "Left controller": "Contrôleur gauche",
