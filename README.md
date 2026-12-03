@@ -20,6 +20,8 @@ An unofficial program for extending Virtual Desktop Streaming through Windows co
 | Remap Buttons | Key binding modifications for SteamVR and OpenXR games at the streamer level. |
 | Monitoring | View FPS, measured video payload bitrate, battery, and latency graphs with hover readings and averages. Samples are collected every second while Monitoring is open or a Monitoring overlay is enabled, with a rolling two-hour history and four time ranges. |
 | Overlays (experimental) | Display a monitor, window, or Monitoring panel inside x64 OpenXR games using Direct3D 11/12. Anchor it to the headset, either controller, or the play-area floor center, with independent position/rotation offsets and panel widths. Choose a capture rate of 1–30 FPS (default 1) and optionally show the panel only within the selected angle (15° by default) of headset viewing direction.|
+| Offset Controllers | Modify the controller offset for position and rotation |
+| Organize Screenshots | Naming screenshots based on the game title, date, and time |
 
 ## Download and run
 
@@ -48,7 +50,6 @@ Compatibility analysis is saved to `%ProgramData%\Virtual Desktop Unlock\compati
 | Fix Dongle Wi-Fi | Add the ability to connect to a PC via a USB or PCIe Wi-Fi adapter. |
 | Custom VR environments | Upload your own VR environments |
 | Fix Screenshot Issue | Removing edge blur and black bars at low tangent FOV |
-| Organize screenshots | Organize screenshots by specific games, or by day, week, or month. You can also add titles to your screenshots. |
 | Gamma adaptation | Use gamma for dark scenes, or conversely, for light scenes |
 
 ## Screenshots
