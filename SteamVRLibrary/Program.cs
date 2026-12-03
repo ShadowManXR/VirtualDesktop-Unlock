@@ -114,6 +114,7 @@ public sealed class LibraryForm : Form
     private readonly Button remove = MakeButton("←  Remove");
     private readonly Button refresh = MakeButton("Refresh");
     private readonly Button details = MakeButton("Scan details");
+    private readonly Button controllers = MakeButton("Controllers");
     private readonly Button remapButtons = MakeButton("Remap Buttons");
     private readonly ToolTip tip = new() { AutoPopDelay = 10000 };
     private ColumnStyle transferColumn = null!;
@@ -331,7 +332,18 @@ public sealed class LibraryForm : Form
         var actions = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(0, 12, 0, 0), WrapContents = false, Margin = Padding.Empty };
         details.Width = 110;
         launchPresets.Width = 160;
-        actions.Controls.AddRange([launchPresets, details, remapButtons]);
+        actions.Controls.AddRange([launchPresets, details, remapButtons, controllers]);
+        controllers.Click += (_, _) =>
+        {
+            if (!ready || busy || vr.SelectedItems.Count != 1) return;
+            try
+            {
+                using var dialog = new ControllersForm((Game)vr.SelectedItems[0].Tag!) { Icon = Icon };
+                if (dialog.ShowDialog(this) == DialogResult.OK)
+                    Localizer.SetText(status, "Controller offsets saved. Launch the game through Virtual Desktop to apply them.");
+            }
+            catch (Exception error) { LocalizedMessageBox.Show(this, error, "Controllers", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+        };
         remapButtons.Click += (_, _) =>
         {
             if (!ready || busy || vr.SelectedItems.Count != 1) return;
@@ -546,6 +558,7 @@ public sealed class LibraryForm : Form
         restart.Enabled = ready && !busy;
         installIntegration.Enabled = !busy;
         bitrateProfiles.Enabled = !busy;
+        controllers.Enabled = ready && !busy && vr.SelectedItems.Count == 1;
         launchPresets.Enabled = remapButtons.Enabled = ready && !busy && vr.SelectedItems.Count == 1 && !((Game)vr.SelectedItems[0].Tag!).IsCustom;
         addProgram.Enabled = ready && !busy;
         deleteProgram.Visible = steam.SelectedItems.Count > 0 && steam.SelectedItems.Cast<ListViewItem>().All(item => ((Game)item.Tag!).IsCustom);
@@ -890,17 +903,18 @@ public sealed class LibraryForm : Form
         int WidthFor(Button b) => TextRenderer.MeasureText(b.Text,b.Font).Width+24;
         transferColumn.Width = Math.Max(154,new[] { add, remove, refresh }.Max(WidthFor)+24);
         details.Width=Math.Max(110,WidthFor(details));
+        controllers.Width = Math.Max(120, WidthFor(controllers));
         remapButtons.Width=Math.Max(140,WidthFor(remapButtons));
         launchPresets.Width=Math.Max(160,WidthFor(launchPresets));
         addProgram.Width = WidthFor(addProgram);
         deleteProgram.Width = WidthFor(deleteProgram);
         int statusWidth=Math.Max(105,Math.Max(TextRenderer.MeasureText(Localizer.T("Installed"),steam.Font).Width,TextRenderer.MeasureText(Localizer.T("Not installed"),steam.Font).Width)+18);
         foreach(var list in new[]{steam,vr}) { list.Columns[1].Width=statusWidth;list.Columns[0].Width=Math.Max(180,list.ClientSize.Width-statusWidth); }
-        int actionWidth = addProgram.Width + deleteProgram.Width + remapButtons.Width + details.Width + launchPresets.Width + 120;
+        int actionWidth = addProgram.Width + deleteProgram.Width + controllers.Width + remapButtons.Width + details.Width + launchPresets.Width + 120;
         MinimumSize=new Size(Math.Max(actionWidth,Math.Max(990,bitrateProfiles.PreferredSize.Width+monitoringButton.PreferredSize.Width+overlaysButton.PreferredSize.Width+540)),664);
         int BtnH(Button b) => Math.Max(34, TextRenderer.MeasureText("Ag", b.Font).Height + 18);
-        addProgram.Height = deleteProgram.Height = details.Height = launchPresets.Height = remapButtons.Height =
-            new[] { addProgram, deleteProgram, remapButtons, details, launchPresets }.Max(BtnH);
+        addProgram.Height = deleteProgram.Height = details.Height = launchPresets.Height = controllers.Height = remapButtons.Height =
+            new[] { addProgram, deleteProgram, controllers, remapButtons, details, launchPresets }.Max(BtnH);
         int actionH = Math.Max(details.Height, launchPresets.Height);
         if (actionH > 0 && status.Parent is TableLayoutPanel rt && rt.RowStyles.Count > 5) { rt.RowStyles[5].SizeType = SizeType.Absolute; rt.RowStyles[5].Height = actionH + 12 + 8; }
     }

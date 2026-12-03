@@ -16,8 +16,9 @@ namespace VirtualDesktop.LibraryOverrides
         private const int ControllerStoreOffset = 0x002A;
         private static readonly object gate = new object();
         private static DynamicMethod writer;
+        private static DynamicMethod trackingPublisher;
         private static Timer timer;
-        private static Action<string> log;
+        private static Action<string> log = delegate { };
         private static Func<bool> supportsInput;
         private static Session session;
         private static ButtonRemapProfile active;
@@ -40,10 +41,11 @@ namespace VirtualDesktop.LibraryOverrides
         // Called only after Manager and the launch hook validate the exact Streamer binary.
         internal static void Install(Assembly assembly, Func<bool> supported, Action<string> logger)
         {
-            InstallWriter(assembly.ManifestModule);
             log = logger;
+            InstallWriter(assembly.ManifestModule);
             supportsInput = supported;
             timer = new Timer(Poll, null, 0, 500);
+            if (trackingPublisher != null) ControllerOffsetRuntime.Initialize(logger);
             log("Button remap hook installed at the Streamer controller-state publisher.");
         }
 
@@ -191,9 +193,29 @@ namespace VirtualDesktop.LibraryOverrides
             writer = new DynamicMethod("VDUnlockControllerWriter", typeof(void),
                 new[] { original.DeclaringType, frame }, typeof(ButtonRemapRuntime), true);
             DynamicILInfo il = writer.GetDynamicILInfo();
+            const int trackingStore = 0x43;
+            FieldInfo trackingOutput = null;
+            if (code[trackingStore] == 0x7D)
+            {
+                trackingOutput = module.ResolveField(BitConverter.ToInt32(code, trackingStore + 1));
+                if (trackingOutput.DeclaringType != output.DeclaringType || trackingOutput.FieldType != StreamerProfile.Field(module, 0x04014B61).FieldType)
+                    trackingOutput = null;
+            }
+            try
+            {
+                if (trackingOutput == null) throw new NotSupportedException("Tracking publication instruction changed.");
+                trackingPublisher = ControllerOffsetRuntime.CreatePublisher(trackingOutput);
+            }
+            catch (Exception error) { trackingPublisher = null; log("Streamer controller offsets unavailable; original tracking retained: " + error.GetBaseException().Message); }
             RewriteTokens(module, il, code);
             code[ControllerStoreOffset] = 0x28;
             WriteInt(code, ControllerStoreOffset + 1, il.GetTokenFor(publish));
+            if (trackingPublisher != null)
+            {
+                code[trackingStore] = 0x28;
+                WriteInt(code, trackingStore + 1, il.GetTokenFor(trackingPublisher));
+                log("Controller tracking hook validated at DriverData publication (SteamVR and VDXR); offsets disabled until a configured game launches.");
+            }
             il.SetCode(code, body.MaxStackSize);
             il.SetLocalSignature(new byte[] { 0x07, 0x00 });
             var handler = body.ExceptionHandlingClauses.Single();

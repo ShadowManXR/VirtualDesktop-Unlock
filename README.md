@@ -2,7 +2,7 @@
 
 # Virtual Desktop Unlock
 
-**v0.4.0-alpha** · Windows x64 · Unofficial · MIT
+**v0.4.1-alpha** · Windows x64 · Unofficial · MIT
 
 An unofficial program for extending Virtual Desktop Streaming through Windows components; the headset client requires no modification. Add custom Steam games, including games that use third-party VR mods, to Virtual Desktop's actual headset Games tab using the optional runtime helper. The desktop companion app organizes your installed Steam games, saves selections for the helper, and provides optional headset-specific bitrate ceilings. There is also an option to set application launch presets, such as for FPS, quality, and FOV tangent.
 
@@ -94,6 +94,8 @@ The build downloads official Microsoft runtime packs from NuGet, runs the compan
 That test uses an isolated configuration directory and does not launch a VR game or install the integration. A build never changes your current Streamer installation.
 
 The MIT license applies to this project's original code. The icon incorporates Virtual Desktop branding; see [artwork attribution](assets/README.md). Install Virtual Desktop and Steam separately from their official sources.
+
+Controller offsets: select a game in **VD cache games**, then click **Controllers**. Configure per-game left/right position (meters) and rotation (degrees). Experimental Streamer-level support for SteamVR/OpenVR and VDXR/OpenXR, disabled by default. Update the Streamer integration and restart Streamer after upgrading, then save a preset and launch the game through Virtual Desktop. The OpenXR layer does not apply controller offsets.
 
 ## Disclaimer
 

@@ -1,4 +1,16 @@
-# Virtual Desktop Unlock 0.4.0-alpha validation guide
+# Virtual Desktop Unlock 0.4.1-alpha validation guide
+
+## Controller offsets (experimental Streamer backend)
+
+- Update Streamer integration from this build and restart Streamer while the headset is disconnected. Keep offsets disabled by default. Configure one game in **VD cache games → Controllers**, save and launch it from VD’s Games tab. Existing layer-based presets can be reopened and saved to migrate; legacy profiles are not applied by the new helper.
+- Test the same small correction separately in an OpenVR game through SteamVR, an OpenXR game through SteamVR, and an OpenXR game through VDXR. Verify with overlays disabled and enabled; no OpenXR controller layer is required.
+- Set left X to 0.05 m. Only the left hand should move 5 cm along the controller’s local right axis. Turn the controller to check that translation follows its orientation. Test right-hand offsets and each rotation axis independently, including pointing, gripping and avatar hands.
+- Log `Controller tracking hook validated`, `Controller offsets armed before launch` and the adjusted-frame totals on exit in `LibraryOverrides.log`. No per-frame disk writes or tracking-thread profile reads are performed. The frame counter confirms publication, not that a particular game has rendered the correction.
+- Quit the game: the profile clears after its process is absent for 2 seconds. Failed launches clear the profile; a launch that never starts a process expires after 45 seconds. Repeat with another game, an unconfigured game, a disabled preset, and a custom executable. Steam profiles include executable children under the install directory; custom profiles track the exact selected executable.
+- Check tracking loss/reconnection, SteamVR recentering, fast rotations and throwing. World-space velocity is corrected with omega × offset and linear acceleration includes the known centripetal term. The raw schema has no angular-acceleration field; acceleration caused by changing angular velocity is not reconstructed. This prototype needs live validation during rapid motion.
+- The hook modifies a by-value copy immediately before `VirtualDesktop.Oculus.DriverData` publication. Network input, head pose, flags, button values, and the separate body/skeleton forwarding channel stay intact. Games using separate skeleton/hand-tracking data can behave differently.
+- New profiles use magic `0x56444332`. Older experimental OpenXR layers only understand `0x56444331`, preventing double correction. This build’s layer is overlay-only. Saving during a running session takes effect at the next launch through VD.
+- Automated tests validate the actual installed Streamer schema, dynamic publisher and detour against owned buffers; they do not change a running Streamer, headset settings or game.
 
 ## Experimental overlays
 

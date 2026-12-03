@@ -1,4 +1,11 @@
 {
+  "Controllers": "Controllers",
+  "Enable controller offsets": "Enable controller offsets",
+  "Left controller": "Left controller",
+  "Right controller": "Right controller",
+  "Reset offsets": "Reset offsets",
+  "Controller offsets saved. Launch the game through Virtual Desktop to apply them.": "Controller offsets saved. Launch the game through Virtual Desktop to apply them.",
+  "Experimental: SteamVR and VDXR via Streamer integration. Update the integration and restart Streamer after upgrading. Axes: +X right, +Y up, -Z forward. Save before launching the game.": "Experimental: SteamVR and VDXR via Streamer integration. Update the integration and restart Streamer after upgrading. Axes: +X right, +Y up, -Z forward. Save before launching the game.",
   "Gamma": "Gamma",
   "Override gamma": "Override gamma",
   "Show logs": "Show logs",

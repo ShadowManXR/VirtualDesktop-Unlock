@@ -1,4 +1,11 @@
 {
+  "Controllers": "कंट्रोलर",
+  "Enable controller offsets": "कंट्रोलर ऑफ़सेट सक्षम करें",
+  "Left controller": "बायाँ कंट्रोलर",
+  "Right controller": "दायाँ कंट्रोलर",
+  "Reset offsets": "ऑफ़सेट रीसेट करें",
+  "Controller offsets saved. Launch the game through Virtual Desktop to apply them.": "ऑफ़सेट सहेजे गए। लागू करने के लिए Virtual Desktop से गेम शुरू करें।",
+  "Experimental: SteamVR and VDXR via Streamer integration. Update the integration and restart Streamer after upgrading. Axes: +X right, +Y up, -Z forward. Save before launching the game.": "प्रयोगात्मक: Streamer एकीकरण से SteamVR और VDXR। अपग्रेड के बाद एकीकरण अपडेट करें और Streamer पुनः शुरू करें। अक्ष: +X दाएँ, +Y ऊपर, -Z आगे। गेम शुरू करने से पहले सहेजें।",
   "Gamma": "गामा",
   "Override gamma": "गामा बदलें",
   "Show logs": "लॉग दिखाएँ",

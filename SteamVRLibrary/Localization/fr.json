@@ -1,4 +1,11 @@
 {
+  "Controllers": "Contrôleurs",
+  "Enable controller offsets": "Activer les décalages des contrôleurs",
+  "Left controller": "Contrôleur gauche",
+  "Right controller": "Contrôleur droit",
+  "Reset offsets": "Réinitialiser les décalages",
+  "Controller offsets saved. Launch the game through Virtual Desktop to apply them.": "Décalages enregistrés. Lancez le jeu via Virtual Desktop.",
+  "Experimental: SteamVR and VDXR via Streamer integration. Update the integration and restart Streamer after upgrading. Axes: +X right, +Y up, -Z forward. Save before launching the game.": "Expérimental : SteamVR et VDXR via intégration Streamer. Actualisez l’intégration et redémarrez Streamer après une mise à jour. Axes : +X droite, +Y haut, -Z avant. Enregistrez avant de lancer le jeu.",
   "Gamma": "Gamma",
   "Override gamma": "Remplacer le gamma",
   "Show logs": "Afficher les journaux",

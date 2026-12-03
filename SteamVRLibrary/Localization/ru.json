@@ -1,4 +1,11 @@
 {
+  "Controllers": "Контроллеры",
+  "Enable controller offsets": "Включить смещения контроллеров",
+  "Left controller": "Левый контроллер",
+  "Right controller": "Правый контроллер",
+  "Reset offsets": "Сбросить смещения",
+  "Controller offsets saved. Launch the game through Virtual Desktop to apply them.": "Смещения сохранены. Запустите игру через Virtual Desktop, чтобы применить их.",
+  "Experimental: SteamVR and VDXR via Streamer integration. Update the integration and restart Streamer after upgrading. Axes: +X right, +Y up, -Z forward. Save before launching the game.": "Экспериментально: SteamVR и VDXR через интеграцию Streamer. После обновления обновите интеграцию и перезапустите Streamer. Оси: +X вправо, +Y вверх, -Z вперёд. Сохраните перед запуском игры.",
   "Gamma": "Гамма",
   "Override gamma": "Переопределить гамму",
   "Show logs": "Показать логи",

@@ -1,4 +1,11 @@
 {
+  "Controllers": "وحدات التحكم",
+  "Enable controller offsets": "تفعيل إزاحات وحدات التحكم",
+  "Left controller": "وحدة التحكم اليسرى",
+  "Right controller": "وحدة التحكم اليمنى",
+  "Reset offsets": "إعادة ضبط الإزاحات",
+  "Controller offsets saved. Launch the game through Virtual Desktop to apply them.": "تم حفظ الإزاحات. شغّل اللعبة عبر Virtual Desktop لتطبيقها.",
+  "Experimental: SteamVR and VDXR via Streamer integration. Update the integration and restart Streamer after upgrading. Axes: +X right, +Y up, -Z forward. Save before launching the game.": "تجريبي: SteamVR وVDXR عبر تكامل Streamer. حدّث التكامل وأعد تشغيل Streamer بعد الترقية. المحاور: +X يمين، +Y أعلى، -Z أمام. احفظ قبل تشغيل اللعبة.",
   "Gamma": "جاما",
   "Override gamma": "تجاوز جاما",
   "Show logs": "عرض السجلات",

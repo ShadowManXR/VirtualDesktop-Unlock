@@ -453,6 +453,7 @@ internal static class SelfTests
             CustomGameTests.Run(root, Check);
             MonitoringTests.Run(root, Check);
             OverlayTests.Run(root, Check);
+            ControllerOffsetsTests.Run(root, Check);
             WindowCaptureSessionTests.Run(Check);
             LocalizationTests.Run(root, Check);
             File.WriteAllLines(Path.Combine(root, "results.txt"), checks);

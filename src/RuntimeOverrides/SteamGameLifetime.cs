@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -35,7 +36,13 @@ namespace VirtualDesktop.LibraryOverrides
         {
             var roots=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
             foreach(string directory in directories)roots[directory]=Path.GetFullPath(directory).TrimEnd(Path.DirectorySeparatorChar,Path.AltDirectorySeparatorChar)+Path.DirectorySeparatorChar;
-            var running=new HashSet<string>(StringComparer.OrdinalIgnoreCase);if(roots.Count==0)return running;
+            var matches=RunningTargets(roots.Values);
+            return new HashSet<string>(roots.Where(pair=>matches.Contains(pair.Value)).Select(pair=>pair.Key),StringComparer.OrdinalIgnoreCase);
+        }
+        public static HashSet<string> RunningTargets(IEnumerable<string> targets)
+        {
+            var roots=targets.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+            var running=new HashSet<string>(StringComparer.OrdinalIgnoreCase);if(roots.Length==0)return running;
             // Includes bootstrapper children by their verified executable path,
             // rather than assuming VD's initial PID remains the actual game.
             foreach(var process in Process.GetProcesses())using(process){
@@ -44,7 +51,8 @@ namespace VirtualDesktop.LibraryOverrides
                     var image=new StringBuilder(32768);int size=image.Capacity;if(!QueryFullProcessImageName(handle,0,image,ref size))continue;
                     string path=image.ToString(),name=Path.GetFileNameWithoutExtension(path);
                     if(name.StartsWith("UnityCrashHandler",StringComparison.OrdinalIgnoreCase)||name.Equals("CrashReportClient",StringComparison.OrdinalIgnoreCase)||name.EndsWith("_Setup",StringComparison.OrdinalIgnoreCase))continue;
-                    foreach(var root in roots)if(path.StartsWith(root.Value,StringComparison.OrdinalIgnoreCase))running.Add(root.Key);
+                    foreach(var root in roots)
+                        if(root.EndsWith("\\",StringComparison.Ordinal) ? path.StartsWith(root,StringComparison.OrdinalIgnoreCase) : path.Equals(root,StringComparison.OrdinalIgnoreCase))running.Add(root);
                 }finally{CloseHandle(handle);}
             }
             return running;

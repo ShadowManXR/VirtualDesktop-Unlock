@@ -1,4 +1,11 @@
 {
+  "Controllers": "控制器",
+  "Enable controller offsets": "启用控制器偏移",
+  "Left controller": "左控制器",
+  "Right controller": "右控制器",
+  "Reset offsets": "重置偏移",
+  "Controller offsets saved. Launch the game through Virtual Desktop to apply them.": "偏移已保存。请通过 Virtual Desktop 启动游戏以应用。",
+  "Experimental: SteamVR and VDXR via Streamer integration. Update the integration and restart Streamer after upgrading. Axes: +X right, +Y up, -Z forward. Save before launching the game.": "实验性：通过 Streamer 集成支持 SteamVR 和 VDXR。升级后请更新集成并重启 Streamer。坐标轴：+X 向右、+Y 向上、-Z 向前。请在启动游戏前保存。",
   "Gamma": "伽马",
   "Override gamma": "覆盖伽马",
   "Show logs": "显示日志",

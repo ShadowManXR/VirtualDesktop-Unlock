@@ -1,4 +1,11 @@
 {
+  "Controllers": "コントローラー",
+  "Enable controller offsets": "コントローラーのオフセットを有効化",
+  "Left controller": "左コントローラー",
+  "Right controller": "右コントローラー",
+  "Reset offsets": "オフセットをリセット",
+  "Controller offsets saved. Launch the game through Virtual Desktop to apply them.": "オフセットを保存しました。Virtual Desktop からゲームを起動してください。",
+  "Experimental: SteamVR and VDXR via Streamer integration. Update the integration and restart Streamer after upgrading. Axes: +X right, +Y up, -Z forward. Save before launching the game.": "実験的機能：Streamer 統合で SteamVR と VDXR に対応。更新後は統合を更新して Streamer を再起動してください。軸：+X 右、+Y 上、-Z 前。ゲーム起動前に保存してください。",
   "Gamma": "ガンマ",
   "Override gamma": "ガンマを上書き",
   "Show logs": "ログを表示",

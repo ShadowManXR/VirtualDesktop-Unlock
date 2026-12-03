@@ -1,4 +1,11 @@
 {
+  "Controllers": "Controller",
+  "Enable controller offsets": "Controller-Versatz aktivieren",
+  "Left controller": "Linker Controller",
+  "Right controller": "Rechter Controller",
+  "Reset offsets": "Versatz zurücksetzen",
+  "Controller offsets saved. Launch the game through Virtual Desktop to apply them.": "Controller-Versatz gespeichert. Starten Sie das Spiel über Virtual Desktop.",
+  "Experimental: SteamVR and VDXR via Streamer integration. Update the integration and restart Streamer after upgrading. Axes: +X right, +Y up, -Z forward. Save before launching the game.": "Experimentell: SteamVR und VDXR über Streamer-Integration. Nach Updates die Integration aktualisieren und Streamer neu starten. Achsen: +X rechts, +Y oben, -Z vorwärts. Vor dem Spielstart speichern.",
   "Gamma": "Gamma",
   "Override gamma": "Gamma überschreiben",
   "Show logs": "Protokolle anzeigen",

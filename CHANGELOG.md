@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1-alpha — 2026-12-02
+
+- Added per-game left/right controller position and rotation offsets through the Controllers window.
+- Applies controller-local transforms in Streamer’s shared tracking publisher for SteamVR and VDXR; disabled by default.
+
+
 ## 0.4.0-alpha — 2026-12-01
 
 - Add overlay Fade (opacity), adjustable from 0.00 (transparent) to 1.00 (fully visible, default), with persistent settings and source-alpha composition over the game.
