@@ -97,12 +97,6 @@ That test uses an isolated configuration directory and does not launch a VR game
 
 The MIT license applies to this project's original code. The icon incorporates Virtual Desktop branding; see [artwork attribution](assets/README.md). Install Virtual Desktop and Steam separately from their official sources.
 
-Controller offsets: select a game in **VD cache games**, then click **Controllers**. Configure per-game left/right position (meters) and rotation (degrees). Experimental Streamer-level support for SteamVR/OpenVR and VDXR/OpenXR, disabled by default. Update the Streamer integration and restart Streamer after upgrading, then save a preset and launch the game through Virtual Desktop. The OpenXR layer does not apply controller offsets.
-
-Screenshot names: **Settings → Use game names for screenshots** is enabled by default. Launch a game from VD’s Games tab. VD screenshots saved by Streamer use a safe lowercase game prefix, such as `forefront-20261203-123456.jpg`, retaining the timestamp, extension and screenshot folder. You can disable it in Settings. Existing files are not renamed. Delayed transfers use saved game-session history (up to 90 days / 2,000 sessions); unknown or ambiguous sessions keep the original name. Keep the headset and PC clocks/time zones aligned. Update the Streamer integration after upgrading.
-
-Screenshot cropping: **Settings → Crop screenshot bars and low-quality edges** is enabled by default and independent of game-name filenames. It trims detected black borders and strongly smeared peripheral bands from new VD JPEG/PNG screenshots. It does not stretch images or recover discarded detail; dimensions and aspect ratio may change. Uncertain automatic edges remain unchanged, but a fixed extra 5% of the original image width is always trimmed from the left while cropping is enabled (including at 100% FOV tangent). The exact original is saved in an **Originals** subfolder before any cropped image is written. Cropped JPEGs are re-encoded at quality 95; PNG crops are lossless. This needs the updated Streamer integration.
-
 ## Disclaimer
 
 All rights in Virtual Desktop belong to its creators and respective rights holders.
