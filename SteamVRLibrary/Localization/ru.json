@@ -1,4 +1,6 @@
 {
+  "Crop screenshot bars and low-quality edges": "Обрезать чёрные полосы и размытые края скриншотов",
+  "Also trims 5% from the left. Uncropped copies are kept in Originals.": "Дополнительно обрезает 5% слева. Исходные копии сохраняются в Originals.",
   "Use game names for screenshots": "Использовать названия игр для скриншотов",
   "Could not save screenshot setting": "Не удалось сохранить настройку скриншотов",
   "Launch from VD’s Games tab after enabling. Keeps the timestamp and file extension.": "После включения запустите игру из вкладки Games в VD. Дата, время и расширение файла сохраняются.",

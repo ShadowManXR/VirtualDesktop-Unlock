@@ -4,6 +4,8 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
+using System.Drawing;
+using System.Drawing.Imaging;
 using VirtualDesktop.Unlock;
 using VirtualDesktop.LibraryOverrides;
 
@@ -56,6 +58,21 @@ class ScreenshotTests
             Check(File.ReadAllBytes(input).SequenceEqual(new byte[]{8}),"Disabling the setting immediately restores original Streamer filenames");
             string unrelated=Path.Combine(directory,"unrelated.bin");callback.DynamicInvoke(unrelated,bytes);
             Check(File.ReadAllBytes(unrelated).SequenceEqual(bytes),"Other writes through the shared delegate preserve stock behavior");
+            Check(preferences.CropEnabled,"Screenshot cropping is enabled by default independently of naming");
+            byte[] borderImage;
+            using(var bitmap=new Bitmap(600,400))using(var encoded=new MemoryStream())
+            {
+                using(var graphics=Graphics.FromImage(bitmap)) {graphics.Clear(Color.Black);graphics.FillRectangle(Brushes.CornflowerBlue,new Rectangle(40,20,510,350));}
+                bitmap.Save(encoded,ImageFormat.Png);borderImage=encoded.ToArray();
+            }
+            string cropPath=Path.Combine(directory,FileName(local.AddSeconds(10),".png"));callback.DynamicInvoke(cropPath,borderImage);
+            string originalCopy=Path.Combine(directory,"Originals",Path.GetFileName(cropPath));
+            using(var image=Image.FromFile(cropPath))Check(image.Size==new Size(480,350)&&File.ReadAllBytes(originalCopy).SequenceEqual(borderImage),
+                "Actual screenshot callback crops borders with naming off and preserves the exact original");
+            preferences.SetCropEnabled(false);
+            string fullPath=Path.Combine(directory,FileName(local.AddSeconds(11),".png"));callback.DynamicInvoke(fullPath,borderImage);
+            Check(!new ScreenshotPreferences(Path.Combine(directory,"enabled")).CropEnabled&&File.ReadAllBytes(fullPath).SequenceEqual(borderImage),
+                "Disabling screenshot cropping immediately saves the full original image");
             var begin=runtime.GetMethod("BeginLaunch",flags);
             Check(begin.Invoke(null,new object[]{1,(ulong)2981220})==null,"Disabled naming does not create game tracking sessions");
             field.SetValue(null,stock);

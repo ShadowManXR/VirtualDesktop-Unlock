@@ -1,4 +1,6 @@
 {
+  "Crop screenshot bars and low-quality edges": "قص الأشرطة السوداء والحواف منخفضة الجودة",
+  "Also trims 5% from the left. Uncropped copies are kept in Originals.": "يقص 5% إضافية من اليسار. تُحفظ النسخ الأصلية في Originals.",
   "Use game names for screenshots": "استخدام أسماء الألعاب للقطات الشاشة",
   "Could not save screenshot setting": "تعذر حفظ إعداد لقطات الشاشة",
   "Launch from VD’s Games tab after enabling. Keeps the timestamp and file extension.": "بعد التفعيل، شغّل اللعبة من تبويب Games في VD. يُحتفظ بالتاريخ والوقت وامتداد الملف.",

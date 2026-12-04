@@ -1,4 +1,6 @@
 {
+  "Crop screenshot bars and low-quality edges": "Crop screenshot bars and low-quality edges",
+  "Also trims 5% from the left. Uncropped copies are kept in Originals.": "Also trims 5% from the left. Uncropped copies are kept in Originals.",
   "Use game names for screenshots": "Use game names for screenshots",
   "Could not save screenshot setting": "Could not save screenshot setting",
   "Launch from VD’s Games tab after enabling. Keeps the timestamp and file extension.": "Launch from VD’s Games tab after enabling. Keeps the timestamp and file extension.",

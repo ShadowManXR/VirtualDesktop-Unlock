@@ -23,6 +23,7 @@ namespace VirtualDesktop.LibraryOverrides
         private static Timer timer;
         private static Session active;
         private static int polling;
+        private static readonly object cropGate=new object();
         internal sealed class Session
         {
             internal readonly string Key=Guid.NewGuid().ToString("N"),Name,Target;
@@ -162,9 +163,10 @@ namespace VirtualDesktop.LibraryOverrides
         {
             string named=null;
             bool requested=false;
+            bool screenshot=ScreenshotNaming.IsScreenshotPath(path);
             try
             {
-                if(preferences.Enabled&&Path.GetFileName(path).StartsWith("VirtualDesktop.Android-",StringComparison.OrdinalIgnoreCase))
+                if(preferences.Enabled&&screenshot)
                 {
                     requested=true;
                     Refresh();
@@ -173,6 +175,24 @@ namespace VirtualDesktop.LibraryOverrides
                 }
             }
             catch(Exception error) {log("Screenshot naming unavailable; using the original filename: "+error.GetBaseException().Message);}
+            if(screenshot&&preferences.CropEnabled)
+            {
+                try
+                {
+                    byte[] cropped;System.Drawing.Rectangle region;System.Drawing.Size original;string reason;
+                    bool changed;
+                    lock(cropGate)changed=ScreenshotCropper.TryCrop(data,out cropped,out region,out original,out reason);
+                    if(changed)
+                    {
+                        string backup;
+                        string result=ScreenshotCropper.SaveWithOriginal(named??path,cropped,data,out backup);
+                        log("Screenshot cropped: "+original.Width+"x"+original.Height+" -> "+region.Width+"x"+region.Height+"; x="+region.X+"; y="+region.Y+"; file="+Path.GetFileName(result)+"; original="+backup);
+                        return;
+                    }
+                    log("Screenshot crop skipped: "+reason+".");
+                }
+                catch(Exception error) {log("Screenshot crop failed; keeping the uncropped image: "+error.GetBaseException().Message);}
+            }
             if(named==null) {stock(path,data);if(requested)log("Screenshot kept its original filename: no unambiguous recorded game matched its capture time.");return;}
             string saved=ScreenshotNaming.SaveNew(named,data);
             log("Screenshot saved with game name: "+Path.GetFileName(saved));

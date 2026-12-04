@@ -11,6 +11,14 @@ namespace VirtualDesktop.Unlock
         // Missing preferences use game names by default. Keep the legacy enabled
         // marker for older helpers, and persist an explicit opt-out separately.
         public bool Enabled { get { return !File.Exists(path + ".disabled"); } }
+        public bool CropEnabled { get { return !File.Exists(path + ".crop.disabled"); } }
+        public void SetCropEnabled(bool enabled)
+        {
+            string marker=path+".crop.disabled";
+            if(enabled) {if(File.Exists(marker))File.Delete(marker);return;}
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(marker)));
+            using(File.Open(marker,FileMode.OpenOrCreate,FileAccess.Write,FileShare.Read|FileShare.Delete)) { }
+        }
         public void SetEnabled(bool enabled)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path)));

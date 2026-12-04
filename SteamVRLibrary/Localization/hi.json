@@ -1,4 +1,6 @@
 {
+  "Crop screenshot bars and low-quality edges": "स्क्रीनशॉट की काली पट्टियाँ और धुँधले किनारे काटें",
+  "Also trims 5% from the left. Uncropped copies are kept in Originals.": "बाईं ओर अतिरिक्त 5% काटता है। मूल प्रतियाँ Originals में रहती हैं।",
   "Use game names for screenshots": "स्क्रीनशॉट के लिए गेम नाम इस्तेमाल करें",
   "Could not save screenshot setting": "स्क्रीनशॉट सेटिंग सहेजी नहीं जा सकी",
   "Launch from VD’s Games tab after enabling. Keeps the timestamp and file extension.": "सक्षम करने के बाद VD के Games टैब से गेम शुरू करें। समय और फ़ाइल एक्सटेंशन बने रहते हैं।",

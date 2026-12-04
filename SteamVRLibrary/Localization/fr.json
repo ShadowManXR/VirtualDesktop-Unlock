@@ -1,4 +1,6 @@
 {
+  "Crop screenshot bars and low-quality edges": "Recadrer les bandes noires et les bords dégradés",
+  "Also trims 5% from the left. Uncropped copies are kept in Originals.": "Retire aussi 5% à gauche. Les originaux restent dans Originals.",
   "Use game names for screenshots": "Utiliser le nom du jeu pour les captures",
   "Could not save screenshot setting": "Impossible d’enregistrer le réglage des captures",
   "Launch from VD’s Games tab after enabling. Keeps the timestamp and file extension.": "Après activation, lancez le jeu depuis Games dans VD. La date et l’extension restent inchangées.",

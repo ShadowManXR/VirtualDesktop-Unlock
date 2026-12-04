@@ -1,4 +1,6 @@
 {
+  "Crop screenshot bars and low-quality edges": "Screenshot-Balken und unscharfe Ränder abschneiden",
+  "Also trims 5% from the left. Uncropped copies are kept in Originals.": "Schneidet zusätzlich links 5% ab. Originale bleiben in Originals erhalten.",
   "Use game names for screenshots": "Spielnamen für Screenshots verwenden",
   "Could not save screenshot setting": "Screenshot-Einstellung konnte nicht gespeichert werden",
   "Launch from VD’s Games tab after enabling. Keeps the timestamp and file extension.": "Nach dem Aktivieren das Spiel über VD Games starten. Zeitstempel und Dateiendung bleiben erhalten.",

@@ -1,4 +1,6 @@
 {
+  "Crop screenshot bars and low-quality edges": "スクリーンショットの黒帯と低画質の端を切り取る",
+  "Also trims 5% from the left. Uncropped copies are kept in Originals.": "左側をさらに 5% 切り取ります。元の画像は Originals に保存されます。",
   "Use game names for screenshots": "スクリーンショットにゲーム名を使用",
   "Could not save screenshot setting": "スクリーンショット設定を保存できませんでした",
   "Launch from VD’s Games tab after enabling. Keeps the timestamp and file extension.": "有効化後、VD の Games タブからゲームを起動してください。日時と拡張子は保持されます。",

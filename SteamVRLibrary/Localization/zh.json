@@ -1,4 +1,6 @@
 {
+  "Crop screenshot bars and low-quality edges": "裁剪截图黑边和低画质边缘",
+  "Also trims 5% from the left. Uncropped copies are kept in Originals.": "左侧额外裁剪 5%。未裁剪副本保存在 Originals。",
   "Use game names for screenshots": "使用游戏名称命名截图",
   "Could not save screenshot setting": "无法保存截图设置",
   "Launch from VD’s Games tab after enabling. Keeps the timestamp and file extension.": "启用后，从 VD 的 Games 标签启动游戏。保留时间戳和文件扩展名。",

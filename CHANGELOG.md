@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.3-alpha — 2026-12-03
+
+- Added screenshot cropping for detected black bars and strongly smeared peripheral bands; enabled by default with a separate Settings checkbox.
+- Saves untouched images in the screenshot folder’s Originals subfolder before saving a cropped image. Uncertain automatic edges remain unchanged; cropping also trims a fixed extra 5% of original width from the left, including at 100% FOV tangent, and never stretches the result.
+
+
 ## 0.4.2-alpha — 2026-12-03
 
 - Removed Fovea Size from Settings and stopped applying legacy fovea overrides.

@@ -59,14 +59,14 @@ public sealed class SettingsForm : Form
         BackColor = Color.FromArgb(14, 20, 31);
         ForeColor = Color.White;
         Font = new Font("Segoe UI", 10);
-        ClientSize = new Size(680, 488);
+        ClientSize = new Size(680, 570);
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = MinimizeBox = false;
         ShowInTaskbar = false;
         StartPosition = FormStartPosition.CenterParent;
         AutoScaleMode = AutoScaleMode.Dpi;
-        var root = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(24), ColumnCount = 1, RowCount = 10 };
-        foreach (int height in new[] { 40, 32, 44, 48, 48, 48, 48, 34, 42, 44 }) root.RowStyles.Add(new RowStyle(SizeType.Absolute, height));
+        var root = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(24), ColumnCount = 1, RowCount = 12 };
+        foreach (int height in new[] { 40, 32, 44, 48, 48, 48, 48, 34, 42, 34, 48, 44 }) root.RowStyles.Add(new RowStyle(SizeType.Absolute, height));
         Controls.Add(root);
         root.Controls.Add(new Label { Text = "Settings", AutoSize = true, Font = new Font(Font.FontFamily, 19, FontStyle.Bold) }, 0, 0);
         root.Controls.Add(new Label { Text = "Language", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, ForeColor = Color.FromArgb(159, 176, 199) }, 0, 1);
@@ -174,6 +174,29 @@ public sealed class SettingsForm : Form
             Text = "Launch from VD’s Games tab after enabling. Keeps the timestamp and file extension.",
             Dock = DockStyle.Fill, ForeColor = Color.FromArgb(159, 176, 199)
         }, 0, 8);
+        var crop = new CheckBox
+        {
+            Text = "Crop screenshot bars and low-quality edges", AccessibleName = "Crop screenshot edges",
+            AutoSize = true, Anchor = AnchorStyles.Left, Enabled = screenshotPreferences != null,
+            Checked = screenshotPreferences?.CropEnabled == true
+        };
+        bool updatingCrop = false;
+        crop.CheckedChanged += (_, _) =>
+        {
+            if (updatingCrop || screenshotPreferences == null) return;
+            try { screenshotPreferences.SetCropEnabled(crop.Checked); }
+            catch (Exception error)
+            {
+                updatingCrop = true; crop.Checked = screenshotPreferences.CropEnabled; updatingCrop = false;
+                if (showErrors) LocalizedMessageBox.Show(this, error, "Could not save screenshot setting", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        };
+        root.Controls.Add(crop, 0, 9);
+        root.Controls.Add(new Label
+        {
+            Text = "Also trims 5% from the left. Uncropped copies are kept in Originals.",
+            Dock = DockStyle.Fill, ForeColor = Color.FromArgb(159, 176, 199)
+        }, 0, 10);
         var close = new Button { Text = "Done", DialogResult = DialogResult.OK, Size = new Size(100, 34), Anchor = AnchorStyles.Right, FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(108, 218, 188), ForeColor = BackColor };
         var logs = new Button
         {
@@ -200,7 +223,7 @@ public sealed class SettingsForm : Form
         close.Margin = Padding.Empty;
         footer.Controls.Add(logs, 0, 0);
         footer.Controls.Add(close, 1, 0);
-        root.Controls.Add(footer, 0, 9);
+        root.Controls.Add(footer, 0, 11);
         AcceptButton = CancelButton = close;
         Localizer.Apply(this);
     }

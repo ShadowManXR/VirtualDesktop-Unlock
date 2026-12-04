@@ -24,6 +24,7 @@ namespace VirtualDesktop.Unlock
         private static readonly Regex FileName=new Regex(@"\AVirtualDesktop\.Android-(\d{8}-\d{6})(?:[-_.][\p{L}\p{N}_.-]+)?\.(?:jpg|jpeg|png)\z",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
         private static readonly Regex Reserved=new Regex(@"\A(?:con|prn|aux|nul|com[1-9]|lpt[1-9])\z",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
         public ScreenshotNaming(string historyPath) { this.historyPath=historyPath;Load(); }
+        public static bool IsScreenshotPath(string path) { return path!=null&&FileName.IsMatch(Path.GetFileName(path)); }
         public static string DefaultHistoryPath { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"Virtual Desktop Unlock","ScreenshotSessions.xml"); } }
         public static string GamePrefix(string name)
         {
