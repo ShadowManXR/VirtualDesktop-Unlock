@@ -264,5 +264,7 @@
   "Launch arguments…": "Launch arguments…",
   "Could not save launch arguments": "Could not save launch arguments",
   "Save": "Save",
-  "Overlays": "Overlays"
+  "Overlays": "Overlays",
+  "Launch via": "Launch via",
+  "VDXR requires an OpenXR-compatible application.": "VDXR requires an OpenXR-compatible application."
 }

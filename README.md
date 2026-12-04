@@ -2,7 +2,9 @@
 
 # Virtual Desktop Unlock
 
-**v0.4.3-alpha** · Windows x64 · Unofficial · MIT
+**v0.4.4-alpha** · Windows x64 · Unofficial · MIT
+
+Custom VR programs can launch through VDXR (default) or SteamVR. Choose **Launch via** when adding a program; VDXR requires OpenXR support.
 
 An unofficial program for extending Virtual Desktop Streaming through Windows components; the headset client requires no modification. Add custom Steam games, including games that use third-party VR mods, to Virtual Desktop's actual headset Games tab using the optional runtime helper. The desktop companion app organizes your installed Steam games, saves selections for the helper, and provides optional headset-specific bitrate ceilings. There is also an option to set application launch presets, such as for FPS, quality, and FOV tangent.
 

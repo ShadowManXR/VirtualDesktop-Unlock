@@ -264,5 +264,7 @@
   "Launch arguments…": "실행 인수…",
   "Could not save launch arguments": "실행 인수를 저장하지 못했습니다",
   "Save": "저장",
-  "Overlays": "오버레이"
+  "Overlays": "오버레이",
+  "Launch via": "실행 방식",
+  "VDXR requires an OpenXR-compatible application.": "VDXR을 사용하려면 OpenXR 호환 애플리케이션이 필요합니다."
 }

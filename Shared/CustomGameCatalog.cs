@@ -8,11 +8,14 @@ using System.Xml;
 
 namespace VirtualDesktop.Unlock
 {
+    public enum CustomGameRuntime { VDXR, SteamVR }
+
     public sealed class CustomGameEntry
     {
         public uint Id;
         public string Name = "", Executable = "", Cover = "", Arguments = "";
         public bool Selected;
+        public CustomGameRuntime Runtime = CustomGameRuntime.VDXR;
 
         public ulong DashboardId { get { return 0x5644554300000000UL | Id; } }
     }
@@ -58,7 +61,11 @@ namespace VirtualDesktop.Unlock
                     !Boolean.TryParse(element.GetAttribute("selected"), out selected))
                     throw new InvalidDataException("Invalid custom game entry.");
                 string arguments=element.GetAttribute("arguments");ValidateArguments(arguments);
-                games.Add(new CustomGameEntry { Arguments = arguments, Id = id, Name = name, Executable = Path.GetFullPath(exe), Cover = cover, Selected = selected });
+                string runtime = element.GetAttribute("runtime");
+                if (runtime.Length != 0 && runtime != "VDXR" && runtime != "SteamVR")
+                    throw new InvalidDataException("Invalid custom game runtime.");
+                games.Add(new CustomGameEntry { Runtime = runtime == "SteamVR" ? CustomGameRuntime.SteamVR : CustomGameRuntime.VDXR,
+                    Arguments = arguments, Id = id, Name = name, Executable = Path.GetFullPath(exe), Cover = cover, Selected = selected });
             }
             return games;
         }
@@ -85,11 +92,13 @@ namespace VirtualDesktop.Unlock
                     foreach (var game in games.OrderBy(game => game.Id))
                     {
                         ValidateArguments(game.Arguments);
+                        if (!Enum.IsDefined(typeof(CustomGameRuntime), game.Runtime)) throw new InvalidDataException("Invalid custom game runtime.");
                         writer.WriteStartElement("Game");
                         writer.WriteAttributeString("id", game.Id.ToString(CultureInfo.InvariantCulture));
                         writer.WriteAttributeString("name", game.Name);
                         writer.WriteAttributeString("executable", game.Executable);
                         writer.WriteAttributeString("cover", game.Cover);
+                        writer.WriteAttributeString("runtime", game.Runtime.ToString());
                         if(game.Arguments.Length!=0)writer.WriteAttributeString("arguments",game.Arguments);
                         writer.WriteAttributeString("selected", XmlConvert.ToString(game.Selected));
                         writer.WriteEndElement();

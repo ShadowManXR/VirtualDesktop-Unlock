@@ -290,7 +290,7 @@ public sealed class LibraryForm : Form
         lists.Controls.Add(steamCard, 0, 0);
         addProgram.Click += (_, _) =>
         {
-            using var dialog = new CustomGameForm((exe, name, cover, arguments) => AddCustomProgram(exe, name, cover, arguments)) { Icon = Icon };
+            using var dialog = new CustomGameForm((exe, name, cover, arguments, runtime) => AddCustomProgram(exe, name, cover, arguments, runtime)) { Icon = Icon };
             dialog.ShowDialog(this);
         };
         foreach(var list in new[]{steam,vr})
@@ -656,9 +656,9 @@ public sealed class LibraryForm : Form
         catch (Exception e) { LocalizedMessageBox.Show(this, e, "Could not save — move cancelled", MessageBoxButtons.OK, MessageBoxIcon.Error); }
     }
 
-    internal Game AddCustomProgram(string executable, string name, string? cover, string arguments = "")
+    internal Game AddCustomProgram(string executable, string name, string? cover, string arguments = "", CustomGameRuntime runtime = CustomGameRuntime.VDXR)
     {
-        var game = customGames.Add(executable, name, cover, scan.Games.Select(game => game.Id),arguments);
+        var game = customGames.Add(executable, name, cover, scan.Games.Select(game => game.Id),arguments,runtime);
         scan = scan with { Games = scan.Games.Where(game => !game.IsCustom).Concat(customGames.Games).ToList() };
         Populate();
         return game;

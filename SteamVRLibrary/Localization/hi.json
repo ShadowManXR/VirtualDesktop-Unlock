@@ -264,5 +264,7 @@
   "Launch arguments…": "लॉन्च आर्ग्युमेंट…",
   "Could not save launch arguments": "लॉन्च आर्ग्युमेंट सहेजे नहीं जा सके",
   "Save": "सहेजें",
-  "Overlays": "ओवरले"
+  "Overlays": "ओवरले",
+  "Launch via": "इसके माध्यम से लॉन्च करें",
+  "VDXR requires an OpenXR-compatible application.": "VDXR के लिए OpenXR-संगत ऐप्लिकेशन आवश्यक है।"
 }

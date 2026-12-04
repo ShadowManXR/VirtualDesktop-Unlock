@@ -11,6 +11,13 @@ using System.Threading;
 internal static class VentureIntegrationTest
 {
     private const BindingFlags All = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
+    private static string runtimeMarker, selectedRuntime;
+
+    private static void RecordRuntime<T>(T value)
+    {
+        Check(!File.Exists(runtimeMarker), "Runtime selection happens before the custom executable starts");
+        selectedRuntime = value.ToString();
+    }
 
     private static void Check(bool valid, string label)
     {
@@ -57,6 +64,9 @@ internal static class VentureIntegrationTest
         install.Invoke(null, installArgs);
         Check(runtime.GetField("adapter", All).GetValue(null) != null,
             "A custom game catalog installs the dashboard hook while Venture is disabled");
+        var runtimeSwitch=(MethodInfo)runtime.GetMethod("FindRuntimeSwitch",All).Invoke(null,new object[]{StreamerProfile.Method(module,0x060001FD)});
+        Check(runtimeSwitch.IsStatic && runtimeSwitch.GetParameters()[0].ParameterType.FullName=="VirtualDesktop.Interfaces.OpenXRRuntime",
+            "Custom runtime switch is discovered from the verified Streamer chooser");
         File.Delete(initialCustomCatalog);
         preferencesType.GetMethod("SetEnabled").Invoke(preferences, new object[] { true });
 
@@ -136,7 +146,8 @@ internal static class VentureIntegrationTest
         CheckClose(module, runtime, key, root);
 
         preferencesType.GetMethod("SetEnabled").Invoke(preferences, new object[] { false });
-        CheckCustomGames(module, runtime, collectionType, root);
+        CheckCustomGames(module, runtime, collectionType, Path.Combine(root,"custom-steamvr"), "SteamVR");
+        CheckCustomGames(module, runtime, collectionType, Path.Combine(root,"custom-vdxr"), null);
         var stock = Activator.CreateInstance(collectionType, true);
         var stockTile = ((ConstructorInfo)StreamerProfile.Method(module, 0x06000172)).Invoke(new[] { Enum.Parse(platform, "OculusRift"), (object)12345UL });
         collectionType.GetMethod("Add", new[] { itemType }).Invoke(stock, new[] { stockTile });
@@ -186,8 +197,9 @@ internal static class VentureIntegrationTest
         }
     }
 
-    private static void CheckCustomGames(Module module, Type runtime, Type collectionType, string root)
+    private static void CheckCustomGames(Module module, Type runtime, Type collectionType, string root, string runtimeName)
     {
+        Directory.CreateDirectory(root);
         string catalog = Path.Combine(root, "CustomGames.xml");
         string executable = Assembly.GetExecutingAssembly().Location;
         var document = new System.Xml.XmlDocument();
@@ -196,6 +208,7 @@ internal static class VentureIntegrationTest
         game.SetAttribute("executable", executable);
         game.SetAttribute("cover", Path.Combine(root, "covers", "custom.jpg"));
         game.SetAttribute("arguments","--custom-argument-probe \"two words\" \"文字 &literal\" \"\"");
+        if(runtimeName!=null)game.SetAttribute("runtime",runtimeName);
         document.Save(catalog);
         object collection = Activator.CreateInstance(collectionType, true);
         var append = runtime.GetMethod("AppendCustomGames", All);
@@ -221,12 +234,22 @@ internal static class VentureIntegrationTest
         string argumentMarker=Path.Combine(root,"custom-arguments.txt");
         Environment.SetEnvironmentVariable("VD_CUSTOM_TEST_ARGUMENTS_MARKER",argumentMarker);
         Environment.SetEnvironmentVariable("VD_CUSTOM_TEST_CHILD_MARKER", childMarker);
+        // Exercise ordering and routing without changing the PC's live OpenXR runtime.
+        var runtimeField=runtime.GetField("selectCustomRuntime",All);
+        object originalSelector=runtimeField.GetValue(null);
+        selectedRuntime=null;runtimeMarker=childMarker;
+        // The helper can also be loaded by the AppDomain startup hook. Construct
+        // the delegate using the exact enum type belonging to this loaded copy.
+        runtimeField.SetValue(null,Delegate.CreateDelegate(runtimeField.FieldType,
+            typeof(VentureIntegrationTest).GetMethod("RecordRuntime",All).MakeGenericMethod(runtimeField.FieldType.GetGenericArguments()[0])));
         try
         {
             Check((bool)runtime.GetMethod("TryLaunch", All).Invoke(null, new[] { key, (object)customId }),
                 "Custom game launch is handled independently of Venture");
         }
-        finally { Environment.SetEnvironmentVariable("VD_CUSTOM_TEST_CHILD_MARKER", null);Environment.SetEnvironmentVariable("VD_CUSTOM_TEST_ARGUMENTS_MARKER",null); }
+        finally { runtimeField.SetValue(null,originalSelector);Environment.SetEnvironmentVariable("VD_CUSTOM_TEST_CHILD_MARKER", null);Environment.SetEnvironmentVariable("VD_CUSTOM_TEST_ARGUMENTS_MARKER",null); }
+        Check(selectedRuntime==(runtimeName??"VDXR"),
+            "Custom launch uses " + (runtimeName??"default VDXR") + " instead of Streamer's global preference");
         var running = (IDictionary)runtime.GetField("runningGames", All).GetValue(null);
         Check(running[key] is Process && !((Process)running[key]).HasExited,
             "Custom launch registers a live process for the headset close button");

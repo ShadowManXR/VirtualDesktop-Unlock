@@ -469,7 +469,7 @@ XrResult XRAPI_CALL GetInstanceProcAddr(XrInstance handle, const char* name, PFN
 }
 XrResult XRAPI_CALL CreateApiLayerInstance(const XrInstanceCreateInfo* info, const XrApiLayerCreateInfo* chain, XrInstance* handle) {
     if (!info || !chain || !chain->nextInfo || !handle) return XR_ERROR_INITIALIZATION_FAILED;
-    char message[256]; sprintf_s(message, "Overlay layer 0.4.3-alpha: creating instance for %.120s; requested API %u.%u.%u",
+    char message[256]; sprintf_s(message, "Overlay layer 0.4.4-alpha: creating instance for %.120s; requested API %u.%u.%u",
         info->applicationInfo.applicationName, XR_VERSION_MAJOR(info->applicationInfo.apiVersion), XR_VERSION_MINOR(info->applicationInfo.apiVersion), XR_VERSION_PATCH(info->applicationInfo.apiVersion)); Log(message);
     auto next = chain->nextInfo;
     auto copy = *chain; copy.nextInfo = next->next;
@@ -487,7 +487,7 @@ XrResult XRAPI_CALL CreateApiLayerInstance(const XrInstanceCreateInfo* info, con
             catch (...) { d->active = false; Log("Overlay action initialization failed; forwarding game without overlays."); }
         }
         std::lock_guard<std::mutex> lock(registry); instances[*handle] = d;
-        Log(d->active ? "Overlay layer loaded (0.4.3-alpha), host enabled." : "Overlay layer loaded passively: VD Unlock overlays are disabled or app is closed.");
+        Log(d->active ? "Overlay layer loaded (0.4.4-alpha), host enabled." : "Overlay layer loaded passively: VD Unlock overlays are disabled or app is closed.");
         return result;
     } catch (...) { Log("Exception during overlay instance initialization."); return XR_ERROR_INITIALIZATION_FAILED; }
 }
@@ -502,6 +502,6 @@ extern "C" __declspec(dllexport) XrResult XRAPI_CALL xrNegotiateLoaderApiLayerIn
     if (agreed < loader->minApiVersion || XR_VERSION_MAJOR(agreed) != 1) { Log("Loader negotiation rejected: no common OpenXR API version."); return XR_ERROR_INITIALIZATION_FAILED; }
     request->layerInterfaceVersion = 1; request->layerApiVersion = agreed;
     request->getInstanceProcAddr = GetInstanceProcAddr; request->createApiLayerInstance = CreateApiLayerInstance;
-    Log("Overlay 0.4.3-alpha: loader negotiation accepted.");
+    Log("Overlay 0.4.4-alpha: loader negotiation accepted.");
     return XR_SUCCESS;
 }

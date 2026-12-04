@@ -264,5 +264,7 @@
   "Launch arguments…": "Arguments de lancement…",
   "Could not save launch arguments": "Impossible d’enregistrer les arguments de lancement",
   "Save": "Enregistrer",
-  "Overlays": "Superpositions"
+  "Overlays": "Superpositions",
+  "Launch via": "Lancer via",
+  "VDXR requires an OpenXR-compatible application.": "VDXR nécessite une application compatible OpenXR."
 }

@@ -8,9 +8,10 @@ internal sealed class CustomGameForm : Form
     private readonly TextBox name = new() { Dock = DockStyle.Fill };
     private readonly TextBox cover = new() { Dock = DockStyle.Fill };
     private readonly TextBox arguments = new() {Dock=DockStyle.Fill,MaxLength=CustomGameCatalog.MaximumArgumentLength,RightToLeft=RightToLeft.No,AccessibleName="Launch arguments"};
-    private readonly Action<string, string, string?, string> save;
+    private readonly ComboBox runtime = new() { Dock = DockStyle.Fill, DropDownStyle = ComboBoxStyle.DropDownList, AccessibleName = "Launch via" };
+    private readonly Action<string, string, string?, string, CustomGameRuntime> save;
 
-    internal CustomGameForm(Action<string, string, string?, string> save)
+    internal CustomGameForm(Action<string, string, string?, string, CustomGameRuntime> save)
     {
         this.save = save;
         Text = Localizer.T("Add VR program");
@@ -19,11 +20,11 @@ internal sealed class CustomGameForm : Form
         MinimizeBox = MaximizeBox = false;
         ShowInTaskbar = false;
         AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(680, 310);
+        ClientSize = new Size(680, 390);
         BackColor = Color.FromArgb(14, 20, 31);
         ForeColor = Color.White;
         Font = new Font("Segoe UI", 10);
-        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(20), ColumnCount = 3, RowCount = 6 };
+        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(20), ColumnCount = 3, RowCount = 8 };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
@@ -31,16 +32,22 @@ internal sealed class CustomGameForm : Form
         AddRow(layout, 1, "Program name", name, null);
         AddRow(layout, 2, "Cover art (optional)", cover, () => Browse(cover, "Images (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg"));
         AddRow(layout,3,"Launch arguments (optional)",arguments,null);
+        runtime.Items.AddRange(["VDXR", "SteamVR"]);
+        runtime.SelectedIndex = 0;
+        AddRow(layout, 4, "Launch via", runtime, null);
+        var runtimeHint = new Label { Text = Localizer.T("VDXR requires an OpenXR-compatible application."), AutoSize = true, Dock = DockStyle.Fill, Margin = new Padding(0, 6, 0, 6) };
+        layout.Controls.Add(runtimeHint, 0, 5);
+        layout.SetColumnSpan(runtimeHint, 3);
         var hint = new Label { Text = Localizer.T("Without cover art, the executable icon and program name are used."), AutoSize = true,
             Dock = DockStyle.Fill, Margin = new Padding(0, 12, 0, 12) };
-        layout.Controls.Add(hint, 0, 4);
+        layout.Controls.Add(hint, 0, 6);
         layout.SetColumnSpan(hint, 3);
         var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, FlowDirection = FlowDirection.RightToLeft, WrapContents = false };
         var add = new Button { Text = Localizer.T("Add"), AutoSize = true };
         var cancel = new Button { Text = Localizer.T("Cancel"), AutoSize = true, DialogResult = DialogResult.Cancel };
         add.Click += (_, _) => Save();
         buttons.Controls.AddRange([add, cancel]);
-        layout.Controls.Add(buttons, 0, 5);
+        layout.Controls.Add(buttons, 0, 7);
         layout.SetColumnSpan(buttons, 3);
         Controls.Add(layout);
         AcceptButton = add;
@@ -61,7 +68,7 @@ internal sealed class CustomGameForm : Form
         RightToLeftLayout = Localizer.IsRtl;
     }
 
-    private static void AddRow(TableLayoutPanel layout, int row, string label, TextBox field, Action? browse)
+    private static void AddRow(TableLayoutPanel layout, int row, string label, Control field, Action? browse)
     {
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.Controls.Add(new Label { Text = Localizer.T(label), AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, 8, 12, 8) }, 0, row);
@@ -83,7 +90,8 @@ internal sealed class CustomGameForm : Form
     {
         try
         {
-            save(executable.Text.Trim(), name.Text.Trim(), cover.Text.Trim(),arguments.Text);
+            save(executable.Text.Trim(), name.Text.Trim(), cover.Text.Trim(),arguments.Text,
+                runtime.SelectedIndex == 1 ? CustomGameRuntime.SteamVR : CustomGameRuntime.VDXR);
             DialogResult = DialogResult.OK;
             Close();
         }

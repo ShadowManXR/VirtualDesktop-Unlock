@@ -1,4 +1,4 @@
-# Virtual Desktop Unlock 0.4.3-alpha validation guide
+# Virtual Desktop Unlock 0.4.4-alpha validation guide
 
 ## Screenshot cropping
 
@@ -85,11 +85,11 @@ Use the **0.3.2-alpha** app and helper with verified Streamer **1.34.25.0** and 
 
 ## Custom VR programs
 
-1. Install the 0.3.2-alpha helper and keep Venture integration disabled.
-2. Click **Add VR program** below Steam games. Choose a VR executable, its display name, and optionally a PNG or JPEG cover.
+1. Install the 0.4.4-alpha helper and keep Venture integration disabled.
+2. Click **Add VR program** below Steam games. Choose a VR executable, its display name, and optionally a PNG or JPEG cover. Check that **Launch via** defaults to **VDXR** and also offers **SteamVR**. VDXR requires OpenXR support; use any game-specific launch arguments required by the game.
 3. Confirm the entry appears in dark green. Refresh the library and reopen the app to check persistence.
 4. Select it and use **Add to VR →**, restart Streamer, reconnect the headset, and check Oculus Games for the title and cover. A program added without artwork should show its executable icon centered above its name.
-5. Launch the program from the headset, check its VR runtime, and close it using the headset's close button. Repeat with a game that uses a child executable.
+5. Launch the program from the headset, check its VR runtime, and close it using the headset's close button. Repeat with both saved runtime choices, including a Streamer global preference that differs from the saved choice. Check LibraryOverrides.log for the selected runtime. Repeat with a game that uses a child executable.
 6. Move the entry back to Steam games, select it, and click **Delete**. Confirm the entry disappears and the executable remains on disk. Selecting an ordinary Steam game should hide Delete.
 
 Launch presets and button remaps currently use Steam app IDs and are available for Steam games. Custom programs use separate dashboard IDs.

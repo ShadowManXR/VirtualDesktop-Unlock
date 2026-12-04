@@ -264,5 +264,7 @@
   "Launch arguments…": "Аргументы запуска…",
   "Could not save launch arguments": "Не удалось сохранить аргументы запуска",
   "Save": "Сохранить",
-  "Overlays": "Оверлеи"
+  "Overlays": "Оверлеи",
+  "Launch via": "Запуск через",
+  "VDXR requires an OpenXR-compatible application.": "Для VDXR требуется приложение с поддержкой OpenXR."
 }

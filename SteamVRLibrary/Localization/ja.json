@@ -264,5 +264,7 @@
   "Launch arguments…": "起動引数…",
   "Could not save launch arguments": "起動引数を保存できませんでした",
   "Save": "保存",
-  "Overlays": "オーバーレイ"
+  "Overlays": "オーバーレイ",
+  "Launch via": "起動方法",
+  "VDXR requires an OpenXR-compatible application.": "VDXR には OpenXR 対応アプリケーションが必要です。"
 }

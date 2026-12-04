@@ -30,6 +30,7 @@ namespace VirtualDesktop.LibraryOverrides
         private static readonly Dictionary<object, VentureGameProcess> sessions = new Dictionary<object, VentureGameProcess>();
         private static IDictionary runningGames;
         private static MethodInfo chooseRuntime, notifyExit;
+        private static Action<CustomGameRuntime> selectCustomRuntime;
         private static string customCatalogPath = CustomGameCatalog.DefaultPath;
 
         // Called only after Manager has verified Streamer 1.34.25 and its exact hash.
@@ -51,6 +52,15 @@ namespace VirtualDesktop.LibraryOverrides
             if (closeCode[0] != 0x7E) throw new MissingFieldException("Venture running-game list changed.");
             runningGames = (IDictionary)module.ResolveField(BitConverter.ToInt32(closeCode, 1)).GetValue(null);
             chooseRuntime = (MethodInfo)StreamerProfile.Method(module, 0x060001FD);
+            MethodInfo switchRuntime = FindRuntimeSwitch(chooseRuntime);
+            Type runtimeType = switchRuntime.GetParameters()[0].ParameterType;
+            object vdxr = Enum.Parse(runtimeType, "VDXR"), steamvr = Enum.Parse(runtimeType, "SteamVR");
+            selectCustomRuntime = delegate(CustomGameRuntime runtime)
+            {
+                if (!Enum.IsDefined(typeof(CustomGameRuntime), runtime)) throw new InvalidDataException("Invalid custom game runtime.");
+                switchRuntime.Invoke(null, new[] { runtime == CustomGameRuntime.SteamVR ? steamvr : vdxr });
+                log("Custom game OpenXR runtime selected: " + runtime);
+            };
             notifyExit = (MethodInfo)StreamerProfile.Method(module, 0x06000200);
 
             FieldInfo builder = StreamerProfile.Field(module, 0x04000171);
@@ -161,7 +171,7 @@ namespace VirtualDesktop.LibraryOverrides
                     string[] values = { entry.Name, entry.Executable, "", Path.GetDirectoryName(entry.Executable), entry.Cover };
                     for (int index = 0; index < setters.Length; index++) setters[index].Invoke(game, new object[] { values[index] });
                     if (!exists) { add.Invoke(collection, new[] { game }); count++; }
-                    tiles[entry.DashboardId] = new Tile { Name = entry.Name, Item = game, Launcher = entry.Executable, Arguments = entry.Arguments, Custom = true };
+                    tiles[entry.DashboardId] = new Tile { Name = entry.Name, Item = game, Launcher = entry.Executable, Arguments = entry.Arguments, Custom = true, Runtime = entry.Runtime };
                 }
             }
             return count;
@@ -289,14 +299,18 @@ namespace VirtualDesktop.LibraryOverrides
                 }
                 try
                 {
-                    chooseRuntime.Invoke(null, new[] { tile.Item, null });
                     if (tile.Custom)
                     {
+                        selectCustomRuntime(tile.Runtime);
                         string launch=Convert.ToBase64String(Encoding.Unicode.GetBytes(tile.Launcher));
                         if(tile.Arguments.Length!=0)launch+=" "+Convert.ToBase64String(Encoding.Unicode.GetBytes(tile.Arguments));
                         Register(game, CustomGameLauncher.Extract(), launch);
                     }
-                    else Register(game, tile.Launcher, tile.Arguments);
+                    else
+                    {
+                        chooseRuntime.Invoke(null, new[] { tile.Item, null });
+                        Register(game, tile.Launcher, tile.Arguments);
+                    }
                 }
                 catch (Exception error)
                 {
@@ -359,6 +373,44 @@ namespace VirtualDesktop.LibraryOverrides
             internal object Item;
             internal string Launcher, Arguments, Name;
             internal bool Custom;
+            internal CustomGameRuntime Runtime;
+        }
+
+        // Follow the verified game launch method's IL rather than assuming a token
+        // for the runtime switch. It must call exactly one static void(enum) setter.
+        internal static MethodInfo FindRuntimeSwitch(MethodInfo chooser)
+        {
+            Type runtime = chooser.GetParameters()[1].ParameterType.GetElementType();
+            if (runtime == null || !runtime.IsEnum || runtime.FullName != "VirtualDesktop.Interfaces.OpenXRRuntime")
+                throw new MissingMethodException("Custom game runtime selector signature changed.");
+            var candidates = new HashSet<MethodInfo>();
+            byte[] code = chooser.GetMethodBody().GetILAsByteArray();
+            var opcodes = typeof(OpCodes).GetFields(BindingFlags.Static | BindingFlags.Public)
+                .Select(field => (OpCode)field.GetValue(null)).ToDictionary(op => (ushort)op.Value);
+            for (int index = 0; index < code.Length;)
+            {
+                ushort value = code[index++];
+                if (value == 0xfe) value = (ushort)(0xfe00 | code[index++]);
+                OpCode op = opcodes[value];
+                if (op == OpCodes.Call)
+                {
+                    var method = chooser.Module.ResolveMethod(BitConverter.ToInt32(code, index)) as MethodInfo;
+                    if (method != null && method.IsStatic && method.DeclaringType == chooser.DeclaringType &&
+                        method.ReturnType == typeof(void) && method.GetParameters().Length == 1 &&
+                        method.GetParameters()[0].ParameterType == runtime) candidates.Add(method);
+                }
+                switch (op.OperandType)
+                {
+                    case OperandType.InlineNone: break;
+                    case OperandType.ShortInlineBrTarget: case OperandType.ShortInlineI: case OperandType.ShortInlineVar: index++; break;
+                    case OperandType.InlineVar: index += 2; break;
+                    case OperandType.InlineI8: case OperandType.InlineR: index += 8; break;
+                    case OperandType.InlineSwitch: index += 4 + 4 * BitConverter.ToInt32(code, index); break;
+                    default: index += 4; break;
+                }
+            }
+            if (candidates.Count != 1) throw new MissingMethodException("Custom game runtime switch discovery was ambiguous.");
+            return candidates.Single();
         }
 
         private static bool IsComplete(string version, string package, out string id)

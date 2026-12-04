@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.4-alpha — 2026-12-04
+
+- Added a Launch via selector when adding a custom VR executable: VDXR (default) or SteamVR. The choice is saved per application and applied through Streamer before the game process starts.
+- Existing custom entries without a saved runtime default to VDXR. VDXR requires an OpenXR-compatible application; game-specific launch arguments remain available.
+
 ## 0.4.3-alpha — 2026-12-03
 
 - Added screenshot cropping for detected black bars and strongly smeared peripheral bands; enabled by default with a separate Settings checkbox.

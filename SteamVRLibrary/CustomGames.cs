@@ -22,9 +22,10 @@ internal sealed class CustomGames(string path)
     internal IEnumerable<Game> Games => Entries.Select(entry => new Game(entry.Id.ToString(System.Globalization.CultureInfo.InvariantCulture),
         entry.Name, System.IO.Path.GetDirectoryName(entry.Executable)!, "Third-party program", entry.Executable, entry.Cover));
 
-    internal Game Add(string executable, string name, string? cover, IEnumerable<string> existingIds, string arguments = "")
+    internal Game Add(string executable, string name, string? cover, IEnumerable<string> existingIds, string arguments = "", CustomGameRuntime runtime = CustomGameRuntime.VDXR)
     {
         CustomGameCatalog.ValidateArguments(arguments);
+        if (!Enum.IsDefined(runtime)) throw new InvalidDataException("Invalid custom game runtime.");
         executable = System.IO.Path.GetFullPath(executable);
         if (!File.Exists(executable) || !System.IO.Path.GetExtension(executable).Equals(".exe", StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException(Localizer.T("Choose an existing VR executable (.exe)."));
@@ -41,7 +42,7 @@ internal sealed class CustomGames(string path)
         try
         {
             CreateCover(executable, name.Trim(), cover, artwork);
-            var entry = new CustomGameEntry { Id = id, Name = name.Trim(), Executable = executable, Cover = artwork, Arguments = arguments };
+            var entry = new CustomGameEntry { Id = id, Name = name.Trim(), Executable = executable, Cover = artwork, Arguments = arguments, Runtime = runtime };
             CustomGameCatalog.Save(Path, Entries.Append(entry), fingerprint);
             Reload();
             return Games.Single(game => game.Id == id.ToString(System.Globalization.CultureInfo.InvariantCulture));
@@ -53,7 +54,7 @@ internal sealed class CustomGames(string path)
     {
         CustomGameCatalog.ValidateArguments(arguments);
         if(!Entries.Any(entry=>entry.Id==id))throw new InvalidDataException("Custom program not found.");
-        var next=Entries.Select(entry=>new CustomGameEntry {Id=entry.Id,Name=entry.Name,Executable=entry.Executable,Cover=entry.Cover,Selected=entry.Selected,Arguments=entry.Id==id?arguments:entry.Arguments});
+        var next=Entries.Select(entry=>new CustomGameEntry {Id=entry.Id,Name=entry.Name,Executable=entry.Executable,Cover=entry.Cover,Selected=entry.Selected,Runtime=entry.Runtime,Arguments=entry.Id==id?arguments:entry.Arguments});
         CustomGameCatalog.Save(Path,next,fingerprint);
         Reload();
     }
@@ -91,7 +92,7 @@ internal sealed class CustomGames(string path)
         var selected = state.Games.Where(game => game.IsCustom).Select(game => game.Id).ToHashSet();
         if (!Entries.Any(entry => entry.Selected != selected.Contains(entry.Id.ToString(System.Globalization.CultureInfo.InvariantCulture)))) return;
         var next = Entries.Select(entry => new CustomGameEntry { Id = entry.Id, Name = entry.Name,
-            Executable = entry.Executable, Cover = entry.Cover, Arguments = entry.Arguments, Selected = selected.Contains(entry.Id.ToString(System.Globalization.CultureInfo.InvariantCulture)) });
+            Executable = entry.Executable, Cover = entry.Cover, Arguments = entry.Arguments, Runtime = entry.Runtime, Selected = selected.Contains(entry.Id.ToString(System.Globalization.CultureInfo.InvariantCulture)) });
         CustomGameCatalog.Save(Path, next, fingerprint);
         Reload();
     }

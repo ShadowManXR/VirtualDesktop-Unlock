@@ -264,5 +264,7 @@
   "Launch arguments…": "Startargumente…",
   "Could not save launch arguments": "Startargumente konnten nicht gespeichert werden",
   "Save": "Speichern",
-  "Overlays": "Overlays"
+  "Overlays": "Overlays",
+  "Launch via": "Starten über",
+  "VDXR requires an OpenXR-compatible application.": "VDXR erfordert eine OpenXR-kompatible Anwendung."
 }

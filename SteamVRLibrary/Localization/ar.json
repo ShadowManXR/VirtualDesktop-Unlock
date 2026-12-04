@@ -264,5 +264,7 @@
   "Launch arguments…": "وسائط التشغيل…",
   "Could not save launch arguments": "تعذر حفظ وسائط التشغيل",
   "Save": "حفظ",
-  "Overlays": "التراكبات"
+  "Overlays": "التراكبات",
+  "Launch via": "التشغيل عبر",
+  "VDXR requires an OpenXR-compatible application.": "يتطلب VDXR تطبيقًا متوافقًا مع OpenXR."
 }

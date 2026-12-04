@@ -18,7 +18,15 @@ internal static class CustomGameTests
         catch (InvalidDataException) { missingRejected = true; }
         check(missingRejected && games.Entries.Count == 0, "Missing executables are rejected before adding a custom game");
         const string launchArguments="  -vr --profile \"two words\" --name \"文字 &literal\"  ";
-        var fallback = games.Add(executable, "Custom VR test", null, [],launchArguments);
+        var fallback = games.Add(executable, "Custom VR test", null, [],launchArguments,CustomGameRuntime.SteamVR);
+        check(CustomGameCatalog.Read(catalog).Single().Runtime==CustomGameRuntime.SteamVR,"Custom runtime selection persists after reloading the catalog");
+        var legacyDocument=XDocument.Load(catalog);
+        legacyDocument.Root!.Element("Game")!.Attribute("runtime")!.Remove();
+        var legacyPath=Path.Combine(directory,"legacy.xml");legacyDocument.Save(legacyPath);
+        check(CustomGameCatalog.Read(legacyPath).Single().Runtime==CustomGameRuntime.VDXR,"Older custom entries without a runtime default to VDXR");
+        legacyDocument.Root!.Element("Game")!.SetAttributeValue("runtime","Unexpected");legacyDocument.Save(legacyPath);
+        bool invalidRuntime=false;try{CustomGameCatalog.Read(legacyPath);}catch(InvalidDataException){invalidRuntime=true;}
+        check(invalidRuntime,"Unknown runtime values are rejected instead of silently selecting a different runtime");
         check(CustomGameCatalog.Read(catalog).Single().Arguments==launchArguments,"Custom program arguments preserve quotes, Unicode, metacharacters and whitespace in XML");
         bool invalidArguments=false;try{games.SetArguments(games.Entries.Single().Id,"bad\0argument");}catch(InvalidDataException){invalidArguments=true;}
         check(invalidArguments && CustomGameCatalog.Read(catalog).Single().Arguments==launchArguments,"Invalid launch arguments do not overwrite a saved catalog");
@@ -39,6 +47,7 @@ internal static class CustomGameTests
         games.SyncSelection(new LibraryState { Games = [fallback] });
         check(CustomGameCatalog.Read(catalog).Single().Arguments==launchArguments,"Moving a custom game to VR preserves its launch arguments");
         games.SetArguments(games.Entries.Single().Id,"-openxr");
+        check(CustomGameCatalog.Read(catalog).Single().Runtime==CustomGameRuntime.SteamVR,"VR selection changes and argument edits preserve the saved runtime");
         check(CustomGameCatalog.Read(catalog).Single().Selected && games.Entries.Single().Arguments=="-openxr","Editing arguments preserves the game ID, artwork and VR selection");
         bool conflict = false;
         try { stale.Delete([fallback.Id]); }
@@ -70,6 +79,7 @@ internal static class CustomGameTests
             image.Save(artwork);
         }
         var covered = games.Add(executable, "Supplied cover", artwork, []);
+        check(games.Entries.Single().Runtime==CustomGameRuntime.VDXR,"New custom programs default to VDXR");
         using (var cover = new Bitmap(covered.CoverPath!))
             check(cover.GetPixel(308, 176).R > 200 && cover.GetPixel(308, 176).G < 40,
                 "Supplied custom artwork is copied into the dashboard cover");
@@ -140,7 +150,8 @@ internal static class CustomGameTests
         steam.Items[0].Selected = true;
         check(!delete.Visible, "Selecting a Steam game hides Delete");
         string captured="";
-        using var dialog = new CustomGameForm((_, _, _, value) => captured=value);
+        CustomGameRuntime capturedRuntime=CustomGameRuntime.VDXR;
+        using var dialog = new CustomGameForm((_, _, _, value, runtime) => {captured=value;capturedRuntime=runtime;});
         dialog.ShowInTaskbar = false;
         dialog.StartPosition = FormStartPosition.Manual;
         dialog.Location = new Point(-20000, -20000);
@@ -150,8 +161,12 @@ internal static class CustomGameTests
         dialog.DrawToBitmap(dialogImage, new Rectangle(Point.Empty, dialog.Size));
         dialogImage.Save(Path.Combine(root, "custom-program-dialog.png"));
         var argumentsField=dialog.Controls[0].Controls.OfType<TextBox>().Single(control=>control.AccessibleName=="Launch arguments");
+        var runtimeField=dialog.Controls[0].Controls.OfType<ComboBox>().Single();
+        check(runtimeField.SelectedItem?.ToString()=="VDXR" && runtimeField.Items.Cast<string>().SequenceEqual(new[]{"VDXR","SteamVR"}),"Add VR program offers VDXR and SteamVR with VDXR selected by default");
+        runtimeField.SelectedIndex=1;
         argumentsField.Text=launchArguments;((Button)dialog.AcceptButton!).PerformClick();
         check(captured==launchArguments,"Add VR program passes the exact optional argument string to storage");
+        check(capturedRuntime==CustomGameRuntime.SteamVR,"Add VR program passes the selected runtime to storage");
         using(var edit=new CustomArgumentsForm("Custom program",launchArguments,value=>captured=value))
         {
             edit.ShowInTaskbar=false;edit.StartPosition=FormStartPosition.Manual;edit.Location=new Point(-20000,-20000);edit.Show();Application.DoEvents();

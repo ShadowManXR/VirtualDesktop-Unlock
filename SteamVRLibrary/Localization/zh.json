@@ -264,5 +264,7 @@
   "Launch arguments…": "启动参数…",
   "Could not save launch arguments": "无法保存启动参数",
   "Save": "保存",
-  "Overlays": "叠加层"
+  "Overlays": "叠加层",
+  "Launch via": "启动方式",
+  "VDXR requires an OpenXR-compatible application.": "VDXR 需要支持 OpenXR 的应用程序。"
 }
